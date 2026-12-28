@@ -3,10 +3,17 @@ import { clienteSupabase } from "./configuracion/supabase.js";
 const mensajeCarga = document.getElementById("mensaje-carga");
 const botonCerrarSesion = document.getElementById("boton-cerrar-sesion");
 const vistaPanel = document.getElementById("vista-panel");
+const vistaEventosActivos = document.getElementById("eventos-activos");
+const vistaProximosEventos = document.getElementById("proximos-eventos");
 const vistaPerfil = document.getElementById("perfil");
 const enlacePerfil = document.getElementById("enlace-perfil");
 const enlacesNavegacion = document.querySelectorAll(".enlace-nav");
-const enlaceInicio = document.querySelector('.enlace-nav[href="#inicio"]');
+const vistasNavegacion = new Map([
+    ["#inicio", vistaPanel],
+    ["#eventos-activos", vistaEventosActivos],
+    ["#proximos-eventos", vistaProximosEventos],
+    ["#perfil", vistaPerfil]
+]);
 const formularioPerfil = document.getElementById("formulario-perfil");
 const campoNombrePerfil = document.getElementById("nombre-perfil");
 const botonGuardarPerfil = document.getElementById("boton-guardar-perfil");
@@ -54,21 +61,26 @@ function actualizarNombreVisible(nombre) {
 }
 
 function actualizarVista() {
-    const mostrarPerfil = window.location.hash === "#perfil";
-    vistaPanel.hidden = mostrarPerfil;
-    vistaPerfil.hidden = !mostrarPerfil;
-    if (mostrarPerfil) {
-        enlacesNavegacion.forEach((enlace) => {
-            enlace.classList.remove("activo");
+    const hashActual = window.location.hash || "#inicio";
+    const vistaActual = vistasNavegacion.has(hashActual) ? hashActual : "#inicio";
+
+    vistasNavegacion.forEach((vista, hash) => {
+        vista.hidden = hash !== vistaActual;
+    });
+    enlacesNavegacion.forEach((enlace) => {
+        const enlaceActivo = enlace.getAttribute("href") === vistaActual;
+        enlace.classList.toggle("activo", enlaceActivo);
+        if (enlaceActivo) {
+            enlace.setAttribute("aria-current", "page");
+        } else {
             enlace.removeAttribute("aria-current");
-        });
+        }
+    });
+
+    if (vistaActual === "#perfil") {
         enlacePerfil.setAttribute("aria-current", "page");
     } else {
         enlacePerfil.removeAttribute("aria-current");
-        if (window.location.hash === "" || window.location.hash === "#inicio") {
-            enlaceInicio.classList.add("activo");
-            enlaceInicio.setAttribute("aria-current", "page");
-        }
     }
 }
 

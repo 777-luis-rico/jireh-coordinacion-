@@ -112,33 +112,37 @@
                         <p class="indicador-ayuda">No hay eventos programados</p>
                     </article>
                 </section>
-
-                <div class="cuadricula-eventos">
-                    <section class="seccion-panel" id="eventos-activos" aria-labelledby="titulo-eventos-activos">
-                        <div class="encabezado-seccion">
-                            <div>
-                                <h2 id="titulo-eventos-activos">Eventos activos</h2>
-                                <p>Eventos y servicios que se encuentran en curso.</p>
-                            </div>
-                        </div>
-                        <ul class="lista-eventos">
-                            <li class="evento-vacio" role="status">No hay eventos activos por el momento.</li>
-                        </ul>
-                    </section>
-
-                    <section class="seccion-panel" id="proximos-eventos" aria-labelledby="titulo-proximos-eventos">
-                        <div class="encabezado-seccion">
-                            <div>
-                                <h2 id="titulo-proximos-eventos">Próximos eventos</h2>
-                                <p>Servicios programados para hoy y los siguientes días.</p>
-                            </div>
-                        </div>
-                        <ul class="lista-eventos">
-                            <li class="evento-vacio" role="status">No hay próximos eventos por el momento.</li>
-                        </ul>
-                    </section>
-                </div>
             </div>
+
+            <section class="contenido-principal" id="eventos-activos"
+                aria-labelledby="titulo-eventos-activos" hidden>
+                <div class="seccion-panel">
+                    <div class="encabezado-seccion">
+                        <div>
+                            <h1 id="titulo-eventos-activos">Eventos activos</h1>
+                            <p>Eventos y servicios que se encuentran en curso.</p>
+                        </div>
+                    </div>
+                    <ul class="lista-eventos">
+                        <li class="evento-vacio" role="status">No hay eventos activos por el momento.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="contenido-principal" id="proximos-eventos"
+                aria-labelledby="titulo-proximos-eventos" hidden>
+                <div class="seccion-panel">
+                    <div class="encabezado-seccion">
+                        <div>
+                            <h1 id="titulo-proximos-eventos">Próximos eventos</h1>
+                            <p>Servicios programados para hoy y los siguientes días.</p>
+                        </div>
+                    </div>
+                    <ul class="lista-eventos">
+                        <li class="evento-vacio" role="status">No hay próximos eventos por el momento.</li>
+                    </ul>
+                </div>
+            </section>
 
             <section class="contenido-principal vista-perfil" id="perfil" aria-labelledby="titulo-perfil"
                 hidden>
@@ -195,7 +199,7 @@
     </div>
 
     <script src="scrip.js?v=2"></script>
-    <script type="module" src="js/panel.js?v=3"></script>
+    <script type="module" src="js/panel.js?v=4"></script>
 </body>
 
 </html>
