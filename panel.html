@@ -8,7 +8,7 @@
     <meta name="description" content="JIREH Coordinación: plataforma para organizar eventos y servicios.">
     <meta name="robots" content="noindex, nofollow">
     <title>JIREH Coordinación</title>
-    <link rel="stylesheet" href="styles.css?v=9">
+    <link rel="stylesheet" href="styles.css?v=10">
 </head>
 
 <body class="cargando-panel">
@@ -21,7 +21,6 @@
                 <span class="marca-icono" aria-hidden="true">J</span>
                 <span class="marca-texto">
                     <strong>JIREH</strong>
-                    <span>Panel de coordinación</span>
                 </span>
             </a>
 
@@ -97,20 +96,20 @@
                     <article class="tarjeta-indicador">
                         <div class="indicador-superior">
                             <span class="indicador-icono icono-verde" aria-hidden="true">▦</span>
-                            <span class="etiqueta-cambio cambio-verde">En operación</span>
+                            <span class="etiqueta-cambio">Sin eventos</span>
                         </div>
                         <p class="indicador-titulo">Eventos activos</p>
-                        <div class="indicador-valor">1</div>
-                        <p class="indicador-ayuda">Servicio en curso hoy</p>
+                        <div class="indicador-valor">0</div>
+                        <p class="indicador-ayuda">No hay servicios en curso</p>
                     </article>
                     <article class="tarjeta-indicador">
                         <div class="indicador-superior">
                             <span class="indicador-icono icono-azul" aria-hidden="true">◷</span>
-                            <span class="etiqueta-cambio">Programados</span>
+                            <span class="etiqueta-cambio">Sin eventos</span>
                         </div>
                         <p class="indicador-titulo">Próximos eventos</p>
-                        <div class="indicador-valor">2</div>
-                        <p class="indicador-ayuda">Eventos por iniciar</p>
+                        <div class="indicador-valor">0</div>
+                        <p class="indicador-ayuda">No hay eventos programados</p>
                     </article>
                 </section>
 
@@ -123,29 +122,7 @@
                             </div>
                         </div>
                         <ul class="lista-eventos">
-                            <li class="tarjeta-evento">
-                                <div class="evento-titulo">
-                                    <div>
-                                        <h3>Producción Horizonte</h3>
-                                        <p>Jornada · Desayuno</p>
-                                    </div>
-                                    <span class="insignia estado-activo">En curso</span>
-                                </div>
-                                <dl class="evento-detalles">
-                                    <div>
-                                        <dt>Tipo</dt>
-                                        <dd>Producción audiovisual</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Fecha y horario</dt>
-                                        <dd>Hoy, 08:00–12:00</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Ubicación</dt>
-                                        <dd>Foro Norte · Set 4</dd>
-                                    </div>
-                                </dl>
-                            </li>
+                            <li class="evento-vacio" role="status">No hay eventos activos por el momento.</li>
                         </ul>
                     </section>
 
@@ -157,60 +134,10 @@
                             </div>
                         </div>
                         <ul class="lista-eventos">
-                            <li class="tarjeta-evento">
-                                <div class="evento-titulo">
-                                    <div>
-                                        <h3>Noticiero Central</h3>
-                                        <p>Jornada · Comida</p>
-                                    </div>
-                                    <span class="insignia estado-programado">Programado</span>
-                                </div>
-                                <dl class="evento-detalles">
-                                    <div>
-                                        <dt>Tipo</dt>
-                                        <dd>Noticiero</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Fecha y horario</dt>
-                                        <dd>Hoy, 13:00–16:00</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Ubicación</dt>
-                                        <dd>Estudio B</dd>
-                                    </div>
-                                </dl>
-                            </li>
-                            <li class="tarjeta-evento">
-                                <div class="evento-titulo">
-                                    <div>
-                                        <h3>Celebración familiar</h3>
-                                        <p>Servicio · Cena</p>
-                                    </div>
-                                    <span class="insignia estado-programado">Programado</span>
-                                </div>
-                                <dl class="evento-detalles">
-                                    <div>
-                                        <dt>Tipo</dt>
-                                        <dd>Evento social</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Fecha y horario</dt>
-                                        <dd>Mañana, 18:00–23:00</dd>
-                                    </div>
-                                    <div>
-                                        <dt>Ubicación</dt>
-                                        <dd>Salón Los Olivos</dd>
-                                    </div>
-                                </dl>
-                            </li>
+                            <li class="evento-vacio" role="status">No hay próximos eventos por el momento.</li>
                         </ul>
                     </section>
                 </div>
-
-                <footer class="pie-pagina" id="modulos">
-                    <span>Panel de coordinación · Vista de demostración</span>
-                    <span>Los eventos mostrados son datos de ejemplo.</span>
-                </footer>
             </div>
 
             <section class="contenido-principal vista-perfil" id="perfil" aria-labelledby="titulo-perfil"

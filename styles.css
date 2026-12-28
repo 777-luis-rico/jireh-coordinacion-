@@ -101,7 +101,6 @@ a {
     letter-spacing: 0.1px;
 }
 
-.marca-texto > span,
 .perfil-datos small {
     color: var(--texto-suave);
     font-size: 11px;
@@ -720,6 +719,14 @@ h1 {
     list-style: none;
 }
 
+.evento-vacio {
+    padding: 14px;
+    border: 1px dashed var(--borde);
+    border-radius: 9px;
+    color: var(--texto-suave);
+    font-size: 12px;
+}
+
 .tarjeta-evento {
     min-width: 0;
     padding: 14px;
@@ -748,29 +755,6 @@ h1 {
 
 .evento-titulo .insignia {
     flex: 0 0 auto;
-}
-
-.evento-detalles {
-    display: grid;
-    gap: 10px;
-    margin: 16px 0 0;
-}
-
-.evento-detalles > div {
-    display: grid;
-    grid-template-columns: minmax(95px, 0.7fr) minmax(0, 1.3fr);
-    gap: 8px;
-    font-size: 10px;
-}
-
-.evento-detalles dt {
-    color: var(--texto-suave);
-}
-
-.evento-detalles dd {
-    min-width: 0;
-    margin: 0;
-    color: var(--texto-secundario);
 }
 
 .tabla-contenedor {
@@ -975,15 +959,6 @@ tbody tr:last-child td {
 
 .lista-actividad li div span {
     margin-top: 4px;
-    color: var(--texto-suave);
-    font-size: 10px;
-}
-
-.pie-pagina {
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 3px 2px 10px;
     color: var(--texto-suave);
     font-size: 10px;
 }
@@ -1200,10 +1175,6 @@ tbody tr:last-child td {
         min-height: 38px;
     }
 
-    .pie-pagina {
-        flex-direction: column;
-        line-height: 1.5;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
