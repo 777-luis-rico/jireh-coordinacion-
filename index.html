@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="JIREH Coordinación: acceso al sistema de coordinación de servicios.">
+    <title>JIREH Coordinación</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="pagina-acceso">
+    <main class="pantalla-acceso">
+        <section class="portada-acceso" aria-labelledby="titulo-marca">
+            <a class="marca-acceso" href="index.html" aria-label="JIREH, inicio">
+                <span class="marca-simbolo" aria-hidden="true">J</span>
+                <span>
+                    <strong>JIREH</strong>
+                    <small>COORDINACIÓN DE SERVICIOS</small>
+                </span>
+            </a>
+
+            <div class="mensaje-portada">
+                <p class="texto-ceja">ORGANIZACIÓN · SERVICIO · EQUIPO</p>
+                <h1 id="titulo-marca">Cada servicio,<br>bien coordinado.</h1>
+                <p>
+                    Un espacio de trabajo para organizar eventos y acompañar
+                    cada servicio de principio a fin.
+                </p>
+            </div>
+
+            <div class="ilustracion-servicio" aria-hidden="true">
+                <span class="aro aro-exterior"></span>
+                <span class="aro aro-intermedio"></span>
+                <span class="aro aro-interior"></span>
+                <span class="punto-plato"></span>
+                <span class="cubierto cubierto-izquierdo"></span>
+                <span class="cubierto cubierto-derecho"></span>
+                <span class="destello destello-uno"></span>
+                <span class="destello destello-dos"></span>
+                <span class="destello destello-tres"></span>
+            </div>
+
+            <p class="texto-portada-pie">Plataforma interna para personal autorizado.</p>
+        </section>
+
+        <section class="zona-acceso" aria-labelledby="titulo-acceso">
+            <div class="formulario-acceso">
+                <a class="marca-movil" href="index.html" aria-label="JIREH, inicio">
+                    <span class="marca-simbolo" aria-hidden="true">J</span>
+                    <strong>JIREH</strong>
+                </a>
+
+                <p class="texto-ceja ceja-formulario">ACCESO DE COORDINADORES</p>
+                <h2 id="titulo-acceso">Iniciar sesión</h2>
+                <p class="descripcion-acceso">
+                    Ingresa con el correo de coordinador autorizado por tu empresa.
+                </p>
+
+                <form id="formulario-inicio-sesion" novalidate>
+                    <label for="correo">Correo electrónico</label>
+                    <input
+                        id="correo"
+                        name="correo"
+                        type="email"
+                        autocomplete="username"
+                        placeholder="nombre@gmail.com"
+                        required
+                    >
+
+                    <div class="fila-etiqueta">
+                        <label for="contrasena">Contraseña</label>
+                    </div>
+                    <input
+                        id="contrasena"
+                        name="contrasena"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="Escribe tu contraseña"
+                        required
+                    >
+
+                    <button class="boton-acceso" id="boton-iniciar-sesion" type="submit">
+                        <span class="texto-boton">Continuar</span>
+                        <span class="indicador-carga" aria-hidden="true"></span>
+                    </button>
+
+                    <p class="mensaje-acceso" id="mensaje-acceso" role="status" aria-live="polite" hidden></p>
+                </form>
+
+                <div class="nota-acceso">
+                    <span class="icono-candado" aria-hidden="true">⌑</span>
+                    <p>
+                        Solo pueden ingresar cuentas con rol de coordinador.
+                        El acceso y las contraseñas se administran en Supabase.
+                    </p>
+                </div>
+
+                <p class="pie-acceso">JIREH · Sistema de coordinación</p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="js/inicio-sesion.js"></script>
+</body>
+
+</html>

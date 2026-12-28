@@ -1,0 +1,12 @@
+.vscode/
+.netlify/
+dist/
+mesero_app/
+supabase/.temp/
+
+.env
+.env.*
+!.env.example
+
+Thumbs.db
+.DS_Store

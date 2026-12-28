@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="JIREH Coordinación: plataforma para organizar eventos y servicios.">
+    <meta name="robots" content="noindex, nofollow">
+    <title>JIREH Coordinación</title>
+    <link rel="stylesheet" href="styles.css?v=8">
+</head>
+
+<body class="cargando-panel">
+    <div class="pantalla-carga" id="mensaje-carga" role="status" aria-live="polite">
+        Verificando acceso...
+    </div>
+    <div class="aplicacion">
+        <aside class="barra-lateral" id="barra-lateral" aria-label="Navegación principal">
+            <a class="marca" href="#inicio" aria-label="Ir al panel principal">
+                <span class="marca-icono" aria-hidden="true">J</span>
+                <span class="marca-texto">
+                    <strong>JIREH</strong>
+                    <span>Panel de coordinación</span>
+                </span>
+            </a>
+
+            <a class="perfil-lateral" id="enlace-perfil" href="#perfil">
+                <span class="avatar" id="avatar-coordinador">
+                <span id="iniciales-avatar-menu" aria-hidden="true">CO</span>
+                <img class="imagen-avatar" id="imagen-avatar-menu" alt="" hidden>
+                </span>
+                <span class="perfil-datos">
+                    <strong id="nombre-coordinador">Coordinador</strong>
+                    <small>Coordinador</small>
+                </span>
+            </a>
+
+            <div class="etiqueta-menu">GESTIÓN</div>
+            <nav class="navegacion">
+                <a class="enlace-nav activo" href="#inicio" aria-current="page">
+                    <span class="icono-nav" aria-hidden="true">⌂</span>
+                    Panel principal
+                </a>
+                <a class="enlace-nav" href="#eventos-activos">
+                    <span class="icono-nav" aria-hidden="true">▦</span>
+                    Eventos activos
+                </a>
+                <a class="enlace-nav" href="#proximos-eventos">
+                    <span class="icono-nav" aria-hidden="true">◷</span>
+                    Próximos eventos
+                </a>
+                <span class="enlace-nav enlace-pendiente" aria-disabled="true">
+                    <span class="icono-nav" aria-hidden="true">♧</span>
+                    Equipos
+                    <span class="etiqueta-proximo">Próximo</span>
+                </span>
+                <span class="enlace-nav enlace-pendiente" aria-disabled="true">
+                    <span class="icono-nav" aria-hidden="true">◫</span>
+                    Menús y productos
+                    <span class="etiqueta-proximo">Próximo</span>
+                </span>
+            </nav>
+
+            <div class="pie-lateral">
+                <button class="boton-cerrar-sesion" id="boton-cerrar-sesion" type="button">
+                    <span aria-hidden="true">↪</span>
+                    Cerrar sesión
+                </button>
+            </div>
+        </aside>
+
+        <div class="fondo-movil" id="fondo-movil"></div>
+
+        <main class="contenido">
+            <header class="barra-superior">
+                <button class="boton-menu-movil" id="boton-menu" type="button"
+                    aria-label="Abrir menú de navegación" aria-expanded="false">
+                    <span aria-hidden="true">☰</span>
+                </button>
+            </header>
+
+            <div class="contenido-principal" id="vista-panel">
+                <section class="bienvenida" aria-labelledby="titulo-panel">
+                    <div>
+                        <p class="fecha" id="fecha-actual"></p>
+                        <h1 id="titulo-panel">Panel principal</h1>
+                        <p class="subtitulo">Aquí tienes el resumen de la operación y los servicios.</p>
+                    </div>
+                    <a class="boton boton-claro" href="#proximos-eventos">
+                        <span aria-hidden="true">＋</span>
+                        Ver próximos eventos
+                    </a>
+                </section>
+
+                <nav class="navegacion-eventos" aria-label="Secciones de eventos">
+                    <a href="#eventos-activos">Eventos activos</a>
+                    <a href="#proximos-eventos">Próximos eventos</a>
+                </nav>
+
+                <section class="indicadores" aria-label="Resumen de operaciones">
+                    <article class="tarjeta-indicador">
+                        <div class="indicador-superior">
+                            <span class="indicador-icono icono-verde" aria-hidden="true">▦</span>
+                            <span class="etiqueta-cambio cambio-verde">En operación</span>
+                        </div>
+                        <p class="indicador-titulo">Eventos activos</p>
+                        <div class="indicador-valor">1</div>
+                        <p class="indicador-ayuda">Servicio en curso hoy</p>
+                    </article>
+                    <article class="tarjeta-indicador">
+                        <div class="indicador-superior">
+                            <span class="indicador-icono icono-azul" aria-hidden="true">◷</span>
+                            <span class="etiqueta-cambio">Programados</span>
+                        </div>
+                        <p class="indicador-titulo">Próximos eventos</p>
+                        <div class="indicador-valor">2</div>
+                        <p class="indicador-ayuda">Eventos por iniciar</p>
+                    </article>
+                </section>
+
+                <div class="cuadricula-eventos">
+                    <section class="seccion-panel" id="eventos-activos" aria-labelledby="titulo-eventos-activos">
+                        <div class="encabezado-seccion">
+                            <div>
+                                <h2 id="titulo-eventos-activos">Eventos activos</h2>
+                                <p>Eventos y servicios que se encuentran en curso.</p>
+                            </div>
+                        </div>
+                        <ul class="lista-eventos">
+                            <li class="tarjeta-evento">
+                                <div class="evento-titulo">
+                                    <div>
+                                        <h3>Producción Horizonte</h3>
+                                        <p>Jornada · Desayuno</p>
+                                    </div>
+                                    <span class="insignia estado-activo">En curso</span>
+                                </div>
+                                <dl class="evento-detalles">
+                                    <div>
+                                        <dt>Tipo</dt>
+                                        <dd>Producción audiovisual</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Fecha y horario</dt>
+                                        <dd>Hoy, 08:00–12:00</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Ubicación</dt>
+                                        <dd>Foro Norte · Set 4</dd>
+                                    </div>
+                                </dl>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="seccion-panel" id="proximos-eventos" aria-labelledby="titulo-proximos-eventos">
+                        <div class="encabezado-seccion">
+                            <div>
+                                <h2 id="titulo-proximos-eventos">Próximos eventos</h2>
+                                <p>Servicios programados para hoy y los siguientes días.</p>
+                            </div>
+                        </div>
+                        <ul class="lista-eventos">
+                            <li class="tarjeta-evento">
+                                <div class="evento-titulo">
+                                    <div>
+                                        <h3>Noticiero Central</h3>
+                                        <p>Jornada · Comida</p>
+                                    </div>
+                                    <span class="insignia estado-programado">Programado</span>
+                                </div>
+                                <dl class="evento-detalles">
+                                    <div>
+                                        <dt>Tipo</dt>
+                                        <dd>Noticiero</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Fecha y horario</dt>
+                                        <dd>Hoy, 13:00–16:00</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Ubicación</dt>
+                                        <dd>Estudio B</dd>
+                                    </div>
+                                </dl>
+                            </li>
+                            <li class="tarjeta-evento">
+                                <div class="evento-titulo">
+                                    <div>
+                                        <h3>Celebración familiar</h3>
+                                        <p>Servicio · Cena</p>
+                                    </div>
+                                    <span class="insignia estado-programado">Programado</span>
+                                </div>
+                                <dl class="evento-detalles">
+                                    <div>
+                                        <dt>Tipo</dt>
+                                        <dd>Evento social</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Fecha y horario</dt>
+                                        <dd>Mañana, 18:00–23:00</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Ubicación</dt>
+                                        <dd>Salón Los Olivos</dd>
+                                    </div>
+                                </dl>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+
+                <footer class="pie-pagina" id="modulos">
+                    <span>Panel de coordinación · Vista de demostración</span>
+                    <span>Los eventos mostrados son datos de ejemplo.</span>
+                </footer>
+            </div>
+
+            <section class="contenido-principal vista-perfil" id="perfil" aria-labelledby="titulo-perfil"
+                hidden>
+                <header class="cabecera-perfil">
+                    <div class="portada-perfil" aria-hidden="true"></div>
+                    <button class="boton-avatar-perfil" id="boton-cambiar-avatar" type="button"
+                        aria-label="Cambiar imagen de perfil" aria-describedby="estado-avatar">
+                        <span class="avatar avatar-perfil" id="avatar-perfil">
+                            <span id="iniciales-avatar-perfil" aria-hidden="true">CO</span>
+                            <img class="imagen-avatar" id="imagen-avatar-perfil" alt="" hidden>
+                        </span>
+                        <span class="etiqueta-cambiar-avatar" aria-hidden="true">Cambiar</span>
+                    </button>
+                    <input id="archivo-avatar" type="file" accept="image/*" hidden>
+                    <p class="estado-avatar" id="estado-avatar" role="status" aria-live="polite"></p>
+                    <h1 id="titulo-perfil">
+                        <span id="nombre-completo-perfil">Coordinador</span>
+                    </h1>
+                    <p id="correo-perfil">Correo no disponible</p>
+                </header>
+
+                <div class="datos-perfil-grid">
+                    <section class="tarjeta-perfil" aria-labelledby="titulo-informacion-perfil">
+                        <h2 id="titulo-informacion-perfil">Información básica</h2>
+                        <dl class="detalles-perfil">
+                            <div>
+                                <dt>Nombre completo</dt>
+                                <dd id="nombre-vista-perfil">Coordinador</dd>
+                            </div>
+                            <div>
+                                <dt>Correo electrónico</dt>
+                                <dd id="correo-vista-perfil">Correo no disponible</dd>
+                            </div>
+                            <div>
+                                <dt>Tipo de cuenta</dt>
+                                <dd>Coordinador</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <section class="tarjeta-perfil" aria-labelledby="titulo-editar-perfil">
+                        <h2 id="titulo-editar-perfil">Editar nombre</h2>
+                        <form class="formulario-perfil" id="formulario-perfil">
+                            <label for="nombre-perfil">Nombre completo</label>
+                            <input id="nombre-perfil" name="nombre" type="text" autocomplete="name" maxlength="80"
+                                required>
+                            <button type="submit" id="boton-guardar-perfil">Guardar nombre</button>
+                            <p class="estado-perfil" id="estado-perfil" role="status" aria-live="polite"></p>
+                        </form>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="scrip.js?v=2"></script>
+    <script type="module" src="js/panel.js?v=3"></script>
+</body>
+
+</html>
