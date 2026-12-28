@@ -527,28 +527,6 @@ a {
     color: #d0d9df;
 }
 
-.navegacion-eventos {
-    display: flex;
-    gap: 28px;
-    margin: 18px 0 22px;
-    border-bottom: 1px solid var(--borde);
-}
-
-.navegacion-eventos a {
-    min-height: 43px;
-    padding: 12px 10px 10px;
-    border-bottom: 3px solid transparent;
-    color: var(--texto-secundario);
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.navegacion-eventos a:first-child,
-.navegacion-eventos a:hover {
-    border-bottom-color: var(--acento);
-    color: var(--texto);
-}
-
 .fecha {
     margin: 0 0 10px;
     color: var(--texto-suave);
@@ -610,6 +588,7 @@ h1 {
     width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 15px;
+    margin-top: 18px;
     margin-bottom: 22px;
 }
 
