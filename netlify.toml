@@ -1,3 +1,3 @@
 [build]
-  command = "rm -rf dist && mkdir -p dist && cp index.html panel.html scrip.js styles.css robots.txt sitemap.xml dist/ && mkdir -p dist/js && cp -R js/. dist/js/"
+  command = "rm -rf dist && mkdir -p dist && cp index.html panel.html styles.css robots.txt sitemap.xml dist/ && mkdir -p dist/js && cp -R js/. dist/js/"
   publish = "dist"
