@@ -8,7 +8,7 @@
     <meta name="description" content="JIREH Coordinación es la plataforma para organizar eventos y servicios.">
     <title>JIREH Coordinación</title>
     <meta name="google-site-verification" content="28X9tFhzQnQy6blsVOI8-vfDpoOhgsUOuz4W9sJtUbI">
-    <link rel="canonical" href="https://jireh-coordinacion.netlify.app/">
+    <link rel="canonical" href="https://777-luis-rico.github.io/jireh-coordinacion-/">
     <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -73,6 +73,9 @@
 
                     <div class="fila-etiqueta">
                         <label for="contrasena">Contraseña</label>
+                        <button type="button" id="boton-olvide-contrasena" class="enlace-acceso">
+                            ¿Olvidaste tu contraseña?
+                        </button>
                     </div>
                     <input
                         id="contrasena"
@@ -89,6 +92,60 @@
                     </button>
 
                     <p class="mensaje-acceso" id="mensaje-acceso" role="status" aria-live="polite" hidden></p>
+                </form>
+
+                <form id="formulario-recuperar" novalidate hidden>
+                    <label for="correo-recuperar">Correo electrónico</label>
+                    <input
+                        id="correo-recuperar"
+                        name="correo-recuperar"
+                        type="email"
+                        autocomplete="email"
+                        placeholder="nombre@gmail.com"
+                        required
+                    >
+
+                    <button class="boton-acceso" id="boton-enviar-recuperacion" type="submit">
+                        <span class="texto-boton">Enviar enlace de recuperación</span>
+                        <span class="indicador-carga" aria-hidden="true"></span>
+                    </button>
+
+                    <button type="button" id="boton-volver-login" class="enlace-acceso centrado">
+                        Volver a iniciar sesión
+                    </button>
+
+                    <p class="mensaje-acceso" id="mensaje-recuperar" role="status" aria-live="polite" hidden></p>
+                </form>
+
+                <form id="formulario-nueva-contrasena" novalidate hidden>
+                    <label for="nueva-contrasena">Nueva contraseña</label>
+                    <input
+                        id="nueva-contrasena"
+                        name="nueva-contrasena"
+                        type="password"
+                        autocomplete="new-password"
+                        placeholder="Mínimo 6 caracteres"
+                        minlength="6"
+                        required
+                    >
+
+                    <label for="confirmar-contrasena">Confirmar nueva contraseña</label>
+                    <input
+                        id="confirmar-contrasena"
+                        name="confirmar-contrasena"
+                        type="password"
+                        autocomplete="new-password"
+                        placeholder="Repite tu nueva contraseña"
+                        minlength="6"
+                        required
+                    >
+
+                    <button class="boton-acceso" id="boton-guardar-contrasena" type="submit">
+                        <span class="texto-boton">Guardar nueva contraseña</span>
+                        <span class="indicador-carga" aria-hidden="true"></span>
+                    </button>
+
+                    <p class="mensaje-acceso" id="mensaje-nueva-contrasena" role="status" aria-live="polite" hidden></p>
                 </form>
 
                 <div class="nota-acceso">

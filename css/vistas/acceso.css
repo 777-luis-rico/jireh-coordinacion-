@@ -281,19 +281,31 @@
     line-height: 1.6;
 }
 
-#formulario-inicio-sesion {
+#formulario-inicio-sesion,
+#formulario-recuperar,
+#formulario-nueva-contrasena {
     display: grid;
     gap: 10px;
 }
 
-#formulario-inicio-sesion label {
+#formulario-inicio-sesion[hidden],
+#formulario-recuperar[hidden],
+#formulario-nueva-contrasena[hidden] {
+    display: none;
+}
+
+#formulario-inicio-sesion label,
+#formulario-recuperar label,
+#formulario-nueva-contrasena label {
     margin-top: 6px;
     color: #24334a;
     font-size: 12px;
     font-weight: 700;
 }
 
-#formulario-inicio-sesion input {
+#formulario-inicio-sesion input,
+#formulario-recuperar input,
+#formulario-nueva-contrasena input {
     width: 100%;
     height: 47px;
     padding: 0 13px;
@@ -306,11 +318,15 @@
     transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-#formulario-inicio-sesion input::placeholder {
+#formulario-inicio-sesion input::placeholder,
+#formulario-recuperar input::placeholder,
+#formulario-nueva-contrasena input::placeholder {
     color: #9aa5b5;
 }
 
-#formulario-inicio-sesion input:focus {
+#formulario-inicio-sesion input:focus,
+#formulario-recuperar input:focus,
+#formulario-nueva-contrasena input:focus {
     border-color: #176b58;
     box-shadow: 0 0 0 3px rgb(23 107 88 / 13%);
 }
@@ -324,6 +340,26 @@
 
 .fila-etiqueta label {
     margin: 0 !important;
+}
+
+.enlace-acceso {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #176b58;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.enlace-acceso:hover {
+    text-decoration: underline;
+}
+
+.enlace-acceso.centrado {
+    justify-self: center;
+    margin-top: 8px;
 }
 
 .boton-acceso {
@@ -569,5 +605,3 @@
         margin-bottom: 22px;
     }
 }
-
-
