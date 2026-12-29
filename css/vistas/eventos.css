@@ -1,3 +1,7 @@
+.estado-eventos,
+.estado-formulario-evento,
+.estado-asignacion,
+
 .estado-clave {
     margin: 0;
     color: var(--texto-suave);
@@ -421,4 +425,3 @@
 .cantidades-asignacion[hidden] {
     display: none;
 }
-

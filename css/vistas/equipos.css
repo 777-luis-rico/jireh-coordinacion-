@@ -1,3 +1,8 @@
+#vista-lista-equipos[hidden],
+#vista-gestion-integrantes[hidden],
+#campos-integrante-nuevo[hidden],
+#datos-integrante-edicion[hidden],
+
 #lista-equipos [data-formulario-equipo][hidden] {
     display: none;
 }
