@@ -8,7 +8,7 @@
     <meta name="description" content="JIREH Coordinación: plataforma para organizar eventos y servicios.">
     <meta name="robots" content="noindex, nofollow">
     <title>JIREH Coordinación</title>
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=12">
 </head>
 
 <body class="cargando-panel">
@@ -49,16 +49,22 @@
                     <span class="icono-nav" aria-hidden="true">◷</span>
                     Próximos eventos
                 </a>
-                <span class="enlace-nav enlace-pendiente" aria-disabled="true">
+                <a class="enlace-nav" href="#agregar-evento">
+                    <span class="icono-nav" aria-hidden="true">＋</span>
+                    Agregar evento
+                </a>
+                <a class="enlace-nav" href="#equipos">
                     <span class="icono-nav" aria-hidden="true">♧</span>
                     Equipos
-                    <span class="etiqueta-proximo">Próximo</span>
-                </span>
-                <span class="enlace-nav enlace-pendiente" aria-disabled="true">
+                </a>
+                <a class="enlace-nav" href="#platillos">
+                    <span class="icono-nav" aria-hidden="true">♨</span>
+                    Platillos
+                </a>
+                <a class="enlace-nav" href="#menus">
                     <span class="icono-nav" aria-hidden="true">◫</span>
-                    Menús y productos
-                    <span class="etiqueta-proximo">Próximo</span>
-                </span>
+                    Menú
+                </a>
             </nav>
 
             <div class="pie-lateral">
@@ -96,20 +102,20 @@
                     <article class="tarjeta-indicador">
                         <div class="indicador-superior">
                             <span class="indicador-icono icono-verde" aria-hidden="true">▦</span>
-                            <span class="etiqueta-cambio">Sin eventos</span>
+                            <span class="etiqueta-cambio" id="estado-resumen-eventos-activos">Sin eventos</span>
                         </div>
                         <p class="indicador-titulo">Eventos activos</p>
-                        <div class="indicador-valor">0</div>
-                        <p class="indicador-ayuda">No hay servicios en curso</p>
+                        <div class="indicador-valor" id="contador-eventos-activos">0</div>
+                        <p class="indicador-ayuda" id="ayuda-resumen-eventos-activos">No hay servicios en curso</p>
                     </article>
                     <article class="tarjeta-indicador">
                         <div class="indicador-superior">
                             <span class="indicador-icono icono-azul" aria-hidden="true">◷</span>
-                            <span class="etiqueta-cambio">Sin eventos</span>
+                            <span class="etiqueta-cambio" id="estado-resumen-proximos-eventos">Sin eventos</span>
                         </div>
                         <p class="indicador-titulo">Próximos eventos</p>
-                        <div class="indicador-valor">0</div>
-                        <p class="indicador-ayuda">No hay eventos programados</p>
+                        <div class="indicador-valor" id="contador-proximos-eventos">0</div>
+                        <p class="indicador-ayuda" id="ayuda-resumen-proximos-eventos">No hay eventos programados</p>
                     </article>
                 </section>
             </div>
@@ -123,8 +129,10 @@
                             <p>Eventos y servicios que se encuentran en curso.</p>
                         </div>
                     </div>
-                    <ul class="lista-eventos">
-                        <li class="evento-vacio" role="status">No hay eventos activos por el momento.</li>
+                    <p class="estado-eventos" id="estado-eventos-activos" role="status" aria-live="polite">
+                        Cargando eventos...
+                    </p>
+                    <ul class="lista-eventos" id="lista-eventos-activos">
                     </ul>
                 </div>
             </section>
@@ -137,10 +145,351 @@
                             <h1 id="titulo-proximos-eventos">Próximos eventos</h1>
                             <p>Servicios programados para hoy y los siguientes días.</p>
                         </div>
+                        <a class="boton boton-claro" href="#agregar-evento">
+                            <span aria-hidden="true">＋</span>
+                            Agregar evento
+                        </a>
                     </div>
-                    <ul class="lista-eventos">
-                        <li class="evento-vacio" role="status">No hay próximos eventos por el momento.</li>
+                    <p class="estado-eventos" id="estado-proximos-eventos" role="status" aria-live="polite">
+                        Cargando eventos...
+                    </p>
+                    <ul class="lista-eventos" id="lista-proximos-eventos">
                     </ul>
+                </div>
+            </section>
+
+            <section class="contenido-principal" id="agregar-evento"
+                aria-labelledby="titulo-agregar-evento" hidden>
+                <div class="seccion-panel panel-formulario-evento">
+                    <div class="encabezado-formulario-evento">
+                        <a class="boton-volver-catalogo" href="#proximos-eventos">
+                            <span aria-hidden="true">←</span> Volver a Eventos
+                        </a>
+                        <div>
+                            <h1 id="titulo-agregar-evento">Agregar evento</h1>
+                            <p>Completa la información del servicio, define la duración y asigna jornadas, equipos y productos</p>
+                        </div>
+                    </div>
+
+                    <form class="formulario-evento" id="formulario-evento">
+                        <section class="tarjeta-formulario-evento" aria-labelledby="titulo-datos-generales">
+                            <header class="encabezado-tarjeta-evento">
+                                <h2 id="titulo-datos-generales">1. Datos generales</h2>
+                            </header>
+                            <div class="campos-evento-grid campos-datos-generales">
+                                <label class="campo-evento" for="evento-nombre">
+                                    Nombre del evento
+                                    <input id="evento-nombre" name="nombre" type="text" maxlength="120" required>
+                                </label>
+                                <label class="campo-evento" for="evento-tipo">
+                                    Tipo de evento
+                                    <select id="evento-tipo" name="tipo" required>
+                                        <option value="">Selecciona el tipo</option>
+                                        <option value="Boda / Social">Boda / Social</option>
+                                        <option value="Corporativo">Corporativo</option>
+                                        <option value="Cumpleaños">Cumpleaños</option>
+                                        <option value="Graduación">Graduación</option>
+                                        <option value="Comida para set">Comida para set</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                    <input id="evento-tipo-otro" name="tipo_otro" type="text" maxlength="80"
+                                        placeholder="Especifica el tipo de evento" hidden>
+                                </label>
+                                <label class="campo-evento" for="evento-ubicacion">
+                                    Ubicación / Lugar
+                                    <input id="evento-ubicacion" name="ubicacion" type="text" maxlength="200" required>
+                                </label>
+                                <label class="campo-evento campo-duracion-evento" for="evento-duracion">
+                                    <span><span class="icono-duracion-evento" aria-hidden="true">◷</span> Duración del evento</span>
+                                    <select id="evento-duracion" name="duracion_horas" required>
+                                        <option value="2">2 horas</option>
+                                        <option value="4">4 horas</option>
+                                        <option value="6">6 horas</option>
+                                        <option value="8" selected>8 horas</option>
+                                        <option value="10">10 horas</option>
+                                        <option value="12">12 horas</option>
+                                        <option value="varias">Varias jornadas</option>
+                                    </select>
+                                </label>
+                                <label class="campo-evento" for="evento-descripcion">
+                                    Descripción
+                                    <textarea id="evento-descripcion" name="descripcion" rows="2" maxlength="1000"></textarea>
+                                </label>
+                                <label class="campo-evento" for="evento-invitados">
+                                    Cantidad de invitados (aprox.)
+                                    <input id="evento-invitados" name="invitados_aproximados" type="number"
+                                        min="0" max="1000000" step="1" inputmode="numeric">
+                                </label>
+                            </div>
+                        </section>
+
+                        <section class="tarjeta-formulario-evento" aria-labelledby="titulo-jornadas-evento">
+                            <header class="encabezado-tarjeta-evento encabezado-jornadas-evento">
+                                <div>
+                                    <h2 id="titulo-jornadas-evento">2. Jornadas del Evento</h2>
+                                    <p>Asigna equipos, platillos y productos para cada jornada.</p>
+                                </div>
+                                <label class="opcion-jornadas" for="evento-por-jornadas">
+                                    <input id="evento-por-jornadas" name="por_jornadas" type="checkbox">
+                                    <span>Este evento tiene varias jornadas</span>
+                                </label>
+                            </header>
+                            <div class="lista-jornadas-formulario" id="lista-jornadas-formulario"></div>
+                            <button class="boton boton-agregar-jornada" id="boton-agregar-jornada" type="button" hidden>
+                                <span aria-hidden="true">＋</span> Añadir otra jornada
+                            </button>
+                        </section>
+                        <span id="coordinador-evento" hidden></span>
+                        <p class="estado-formulario-evento" id="estado-formulario-evento" role="status"
+                            aria-live="polite"></p>
+                        <div class="acciones-formulario-evento">
+                            <button class="boton boton-primario" id="boton-guardar-evento" type="submit">
+                                Guardar y crear evento
+                            </button>
+                            <button class="boton boton-secundario" id="boton-cancelar-evento" type="button">
+                                Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="contenido-principal" id="equipos" aria-labelledby="titulo-equipos" hidden>
+                <div class="seccion-panel">
+                    <div id="vista-lista-equipos">
+                        <div class="encabezado-seccion">
+                            <div>
+                                <h1 id="titulo-equipos">Equipos</h1>
+                                <p>Administra los equipos y el personal asignado a las jornadas.</p>
+                            </div>
+                        </div>
+                        <p class="estado-equipos" id="estado-lista-equipos" role="status" aria-live="polite">
+                            Cargando equipos...
+                        </p>
+                        <button class="boton boton-primario boton-catalogo-anadir" id="boton-nuevo-equipo"
+                            type="button"><span aria-hidden="true">＋</span> Crear equipo</button>
+                        <div class="separador-catalogo"><span>Equipos registrados</span></div>
+                        <ul class="lista-equipos" id="lista-equipos"></ul>
+                    </div>
+
+                    <div class="editor-catalogo" id="vista-formulario-equipo" hidden>
+                        <button class="boton-volver-catalogo" id="volver-equipos" type="button">
+                            <span aria-hidden="true">←</span> Volver a Equipos
+                        </button>
+                        <h2>Crear nuevo equipo</h2>
+                        <p class="nota-formulario-equipo">El nombre se asigna automáticamente en orden: Equipo 1, Equipo 2, etc.</p>
+                        <form class="formulario-equipo-nuevo" id="formulario-equipo">
+                            <label class="campo-evento" for="equipo-descripcion-nuevo">
+                                Descripción (opcional)
+                                <input id="equipo-descripcion-nuevo" name="descripcion" type="text" maxlength="500">
+                            </label>
+                            <p class="estado-equipos" id="estado-equipos" role="status" aria-live="polite"></p>
+                            <div class="acciones-formulario-catalogo">
+                                <button class="boton boton-primario" id="boton-crear-equipo" type="submit">
+                                    Guardar equipo
+                                </button>
+                                <button class="boton boton-secundario" id="cancelar-equipo" type="button">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="vista-gestion-equipo" id="vista-gestion-integrantes" hidden></div>
+
+                    <div class="vista-formulario-integrante" id="vista-formulario-integrante" hidden>
+                        <button class="boton-volver-catalogo" id="volver-gestion-integrantes" type="button">
+                            <span aria-hidden="true">←</span> Volver a Gestionar integrantes
+                        </button>
+                        <section class="tarjeta-formulario-integrante">
+                            <header class="encabezado-formulario-integrante">
+                                <div class="titulo-formulario-integrante">
+                                    <div class="titulo-equipo-formulario">
+                                        <h2 id="titulo-formulario-integrante">Añadir nuevo integrante</h2>
+                                        <span class="estado-menu-activo" id="equipo-formulario-integrante"></span>
+                                    </div>
+                                    <p class="descripcion-equipo-formulario" id="descripcion-equipo-formulario"></p>
+                                </div>
+                            </header>
+                            <form class="formulario-integrante" id="formulario-integrante">
+                                <div class="campos-integrante-nuevo" id="campos-integrante-nuevo">
+                                    <label class="campo-evento" for="integrante-nombre">
+                                        Nombre del trabajador
+                                        <input id="integrante-nombre" name="nombre" type="text" maxlength="120"
+                                            autocomplete="name" required>
+                                    </label>
+                                    <label class="campo-evento" for="integrante-correo">
+                                        Correo electrónico
+                                        <input id="integrante-correo" name="correo" type="email" maxlength="254"
+                                            autocomplete="email" required>
+                                    </label>
+                                </div>
+                                <div class="datos-integrante-edicion" id="datos-integrante-edicion" hidden>
+                                    <strong id="nombre-integrante-edicion"></strong>
+                                    <span id="correo-integrante-edicion"></span>
+                                </div>
+                                <fieldset class="selector-rol-integrante">
+                                    <legend>Rol</legend>
+                                    <label class="opcion-rol-integrante">
+                                        <input type="radio" name="rol" value="mesero" checked required>
+                                        <span>Mesero</span>
+                                    </label>
+                                    <label class="opcion-rol-integrante">
+                                        <input type="radio" name="rol" value="cocina" required>
+                                        <span>Cocinero</span>
+                                    </label>
+                                </fieldset>
+                                <p class="estado-integrantes" id="estado-formulario-integrante" role="status"
+                                    aria-live="polite"></p>
+                                <div class="acciones-formulario-catalogo">
+                                    <button class="boton boton-primario" id="boton-guardar-integrante" type="submit">
+                                        <span aria-hidden="true">⊕</span>
+                                        <span id="texto-boton-guardar-integrante">Guardar integrante</span>
+                                    </button>
+                                    <button class="boton boton-secundario" id="cancelar-integrante" type="button">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+                </div>
+            </section>
+
+            <section class="contenido-principal" id="platillos"
+                aria-labelledby="titulo-platillos" hidden>
+                <div class="seccion-panel">
+                    <div id="vista-lista-productos">
+                        <div class="encabezado-seccion">
+                            <div>
+                                <h1 id="titulo-platillos">Platillos</h1>
+                                <p>Gestiona y añade los productos, bebidas y platillos de tu negocio.</p>
+                            </div>
+                        </div>
+                        <p class="estado-catalogo" id="estado-productos" role="status" aria-live="polite"></p>
+                        <button class="boton boton-primario boton-catalogo-anadir" id="boton-nuevo-producto"
+                            type="button"><span aria-hidden="true">＋</span> Añadir producto</button>
+                        <div class="separador-catalogo"><span>Productos añadidos</span></div>
+                        <ul class="lista-catalogo cuadricula-productos" id="lista-productos"></ul>
+                    </div>
+
+                    <div class="editor-catalogo" id="vista-formulario-producto" hidden>
+                        <button class="boton-volver-catalogo" id="volver-productos" type="button">
+                            <span aria-hidden="true">←</span> Volver a Platillos
+                        </button>
+                        <h2 id="titulo-formulario-producto">Añadir nuevo producto</h2>
+                        <form class="formulario-catalogo" id="formulario-producto">
+                            <label class="campo-evento" for="producto-nombre">
+                                Nombre
+                                <input id="producto-nombre" name="nombre" type="text" maxlength="120" required>
+                            </label>
+                            <label class="campo-evento" for="producto-tipo">
+                                Tipo
+                                <select id="producto-tipo" name="tipo" required>
+                                    <option value="platillo">Platillo</option>
+                                    <option value="bebida">Bebida o producto</option>
+                                    <option value="combo">Combo</option>
+                                </select>
+                            </label>
+                            <label class="campo-evento" for="producto-descripcion">
+                                Descripción (incluye tamaño para bebidas)
+                                <textarea id="producto-descripcion" name="descripcion" rows="2"
+                                    maxlength="1000"></textarea>
+                            </label>
+                            <label class="campo-evento" for="producto-ingredientes">
+                                Ingredientes (separados por coma)
+                                <input id="producto-ingredientes" name="ingredientes" type="text"
+                                    maxlength="1000" placeholder="Tomate, queso, albahaca">
+                            </label>
+                            <label class="campo-evento" for="producto-precio">
+                                Precio (opcional)
+                                <input id="producto-precio" name="precio" type="number" min="0" step="0.01">
+                            </label>
+                            <div class="campo-imagen-catalogo" id="producto-imagen-actual" hidden>
+                                <img id="producto-imagen-previa" alt="">
+                                <span>Imagen actual</span>
+                            </div>
+                            <label class="campo-evento" for="producto-imagen">
+                                Imagen del producto
+                                <input id="producto-imagen" name="imagen" type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/avif">
+                            </label>
+                            <div class="componentes-combo" id="componentes-combo" hidden>
+                                <h3>Productos que incluye el combo</h3>
+                                <div id="opciones-componentes-combo"></div>
+                            </div>
+                            <p class="estado-catalogo" id="estado-formulario-producto" role="status"
+                                aria-live="polite"></p>
+                            <div class="acciones-formulario-catalogo">
+                                <button class="boton boton-primario" id="boton-crear-producto" type="submit">
+                                    Guardar producto
+                                </button>
+                                <button class="boton boton-secundario" id="cancelar-producto" type="button">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section class="contenido-principal" id="menus"
+                aria-labelledby="titulo-menus" hidden>
+                <div class="seccion-panel">
+                    <div id="vista-lista-menus">
+                        <div class="encabezado-seccion">
+                            <div>
+                                <h1 id="titulo-menus">Menús</h1>
+                                <p>Crea y administra los menús de tu negocio con sus productos e imágenes.</p>
+                            </div>
+                        </div>
+                        <p class="estado-catalogo" id="estado-menus" role="status" aria-live="polite"></p>
+                        <button class="boton boton-primario boton-catalogo-anadir" id="boton-nuevo-menu"
+                            type="button"><span aria-hidden="true">＋</span> Añadir menú</button>
+                        <div class="separador-catalogo"><span>Menús añadidos</span></div>
+                        <ul class="lista-catalogo cuadricula-menus" id="lista-menus"></ul>
+                    </div>
+
+                    <div class="editor-catalogo" id="vista-formulario-menu" hidden>
+                        <button class="boton-volver-catalogo" id="volver-menus" type="button">
+                            <span aria-hidden="true">←</span> Volver a Menús
+                        </button>
+                        <h2 id="titulo-formulario-menu">Añadir nuevo menú</h2>
+                        <form class="formulario-catalogo" id="formulario-menu">
+                            <label class="campo-evento" for="menu-nombre">
+                                Nombre del menú
+                                <input id="menu-nombre" name="nombre" type="text" maxlength="120" required>
+                            </label>
+                            <label class="campo-evento" for="menu-descripcion">
+                                Descripción
+                                <textarea id="menu-descripcion" name="descripcion" rows="2"
+                                    maxlength="1000"></textarea>
+                            </label>
+                            <div class="campo-imagen-catalogo" id="menu-imagen-actual" hidden>
+                                <img id="menu-imagen-previa" alt="">
+                                <span>Imagen actual</span>
+                            </div>
+                            <label class="campo-evento" for="menu-imagen">
+                                Imagen del menú (opcional)
+                                <input id="menu-imagen" name="imagen" type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/avif">
+                            </label>
+                            <fieldset class="seleccion-productos-menu">
+                                <legend>Platillos y productos del menú</legend>
+                                <div id="opciones-productos-menu"></div>
+                            </fieldset>
+                            <p class="estado-catalogo" id="estado-formulario-menu" role="status"
+                                aria-live="polite"></p>
+                            <div class="acciones-formulario-catalogo">
+                                <button class="boton boton-primario" id="boton-crear-menu" type="submit">
+                                    Guardar menú
+                                </button>
+                                <button class="boton boton-secundario" id="cancelar-menu" type="button">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </section>
 
@@ -198,8 +547,18 @@
         </main>
     </div>
 
+    <div class="toast-catalogo" id="toast-catalogo" role="status" aria-live="polite" hidden>
+        <span class="icono-toast-catalogo" aria-hidden="true">✓</span>
+        <div class="contenido-toast-catalogo">
+            <strong id="titulo-toast-catalogo"></strong>
+            <p id="mensaje-toast-catalogo"></p>
+        </div>
+        <button class="cerrar-toast-catalogo" id="cerrar-toast-catalogo" type="button"
+            aria-label="Cerrar notificación">×</button>
+    </div>
+
     <script src="scrip.js?v=2"></script>
-    <script type="module" src="js/panel.js?v=5"></script>
+    <script type="module" src="js/panel.js?v=9"></script>
 </body>
 
 </html>
