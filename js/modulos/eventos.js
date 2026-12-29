@@ -160,9 +160,79 @@ function describirAsignacionEvento(asignacion) {
         : `${equipo}: sin alimentos asignados`;
 }
 
+function imprimirEvento(tarjeta) {
+    document.querySelectorAll(".tarjeta-evento-impresion").forEach((el) => {
+        el.classList.remove("tarjeta-evento-impresion");
+    });
+
+    tarjeta.classList.add("tarjeta-evento-impresion");
+    document.body.classList.add("imprimiendo-evento");
+
+    const fechaImpresion = tarjeta.querySelector(".fecha-emision-impresion");
+    if (fechaImpresion) {
+        fechaImpresion.textContent = `Impreso el: ${formatearFechaHora(new Date().toISOString())}`;
+    }
+
+    const limpiar = () => {
+        tarjeta.classList.remove("tarjeta-evento-impresion");
+        document.body.classList.remove("imprimiendo-evento");
+        window.removeEventListener("afterprint", limpiar);
+    };
+    window.addEventListener("afterprint", limpiar);
+
+    window.print();
+}
+
+async function descargarEventoPDF(tarjeta, nombreEvento) {
+    if (typeof window.html2pdf === "undefined") {
+        mostrarToastCatalogo("Aviso", "No se pudo cargar el generador de PDF. Usa 'Imprimir / PDF'.");
+        imprimirEvento(tarjeta);
+        return;
+    }
+
+    const nombreLimpio = (nombreEvento || "evento")
+        .toLowerCase()
+        .replace(/[^a-z0-9áéíóúñ]+/gi, "-")
+        .replace(/^-+|-+$/g, "");
+
+    tarjeta.classList.add("tarjeta-evento-impresion", "exportando-pdf");
+    document.body.classList.add("imprimiendo-evento");
+
+    const fechaImpresion = tarjeta.querySelector(".fecha-emision-impresion");
+    if (fechaImpresion) {
+        fechaImpresion.textContent = `Generado el: ${formatearFechaHora(new Date().toISOString())}`;
+    }
+
+    const opciones = {
+        margin: 12,
+        filename: `JIREH-${nombreLimpio}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+        jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }
+    };
+
+    try {
+        await window.html2pdf().set(opciones).from(tarjeta).save();
+    } catch (error) {
+        console.error("Error al generar el PDF:", error);
+        mostrarToastCatalogo("Error", "No se pudo descargar el PDF. Intenta con 'Imprimir / PDF'.");
+    } finally {
+        tarjeta.classList.remove("tarjeta-evento-impresion", "exportando-pdf");
+        document.body.classList.remove("imprimiendo-evento");
+    }
+}
+
 function crearTarjetaEvento(evento) {
     const item = crearElemento("li", "elemento-evento");
     const tarjeta = crearElemento("article", "tarjeta-evento");
+
+    const encabezadoImpresion = crearElemento("div", "solo-impresion encabezado-impresion-evento");
+    encabezadoImpresion.append(
+        crearElemento("strong", "marca-impresion", "JIREH · Coordinación de Servicios"),
+        crearElemento("span", "fecha-emision-impresion", "")
+    );
+    tarjeta.append(encabezadoImpresion);
+
     const cabecera = crearElemento("div", "cabecera-evento");
     const titulo = crearElemento("h2", "", evento.nombre);
     const estado = crearElemento(
@@ -221,6 +291,16 @@ function crearTarjetaEvento(evento) {
     });
 
     const controles = crearElemento("div", "controles-evento");
+    const botonImprimir = crearElemento("button", "boton boton-secundario btn-imprimir-evento", "Imprimir / PDF");
+    botonImprimir.type = "button";
+    botonImprimir.addEventListener("click", () => imprimirEvento(tarjeta));
+    controles.append(botonImprimir);
+
+    const botonDescargar = crearElemento("button", "boton boton-secundario btn-descargar-pdf", "Descargar PDF");
+    botonDescargar.type = "button";
+    botonDescargar.addEventListener("click", () => descargarEventoPDF(tarjeta, evento.nombre));
+    controles.append(botonDescargar);
+
     const resultadoClave = crearElemento("div", "resultado-clave-tarjeta");
     resultadoClave.append(
         crearElemento("strong", "etiqueta-clave-evento", "Claves de acceso por equipo"),
@@ -277,6 +357,14 @@ function crearTarjetaEvento(evento) {
     }
     controles.append(crearElemento("p", "estado-acciones-evento", ""));
     tarjeta.append(controles, crearFormularioAsignacion(evento));
+
+    const pieImpresion = crearElemento("div", "solo-impresion pie-impresion-evento");
+    pieImpresion.append(
+        crearElemento("div", "linea-firma", "Firma Coordinador"),
+        crearElemento("div", "linea-firma", "Firma Cliente / Responsable")
+    );
+    tarjeta.append(pieImpresion);
+
     item.append(tarjeta);
     return item;
 }
@@ -884,7 +972,11 @@ function obtenerFechaSiguiente(fecha) {
 
 function copiarClave(clave, estado) {
     if (!navigator.clipboard?.writeText) {
-        mostrarEstado(estado, "No se pudo copiar automáticamente. Selecciona la clave para copiarla.", true);
+        mostrarEstado(
+            estado,
+            "No se pudo copiar automáticamente. Selecciona la clave para copiarla.",
+            true
+        );
         return;
     }
     navigator.clipboard.writeText(clave)
@@ -1002,6 +1094,7 @@ async function guardarAsignacion(evento, lista) {
         return;
     }
     evento.preventDefault();
+
     const boton = formulario.querySelector("button[type='submit']");
     const estado = formulario.querySelector(".estado-asignacion");
     const datos = new FormData(formulario);
@@ -1056,6 +1149,7 @@ export function inicializarEventos() {
             quitarJornadasAdicionales();
         }
     });
+
     DOM.eventos.selectorDuracion.addEventListener("change", actualizarControlDuracionJornada);
     DOM.eventos.selectorTipo.addEventListener("change", sincronizarCampoTipoEventoOtro);
     DOM.eventos.botonAgregarJornada.addEventListener("click", agregarBloqueJornada);
@@ -1065,6 +1159,7 @@ export function inicializarEventos() {
         reiniciarFormularioEvento();
         window.location.hash = "#proximos-eventos";
     });
+
     DOM.eventos.formulario.addEventListener("submit", async (evento) => {
         evento.preventDefault();
         mostrarEstado(DOM.eventos.estadoFormulario, "");
@@ -1134,6 +1229,7 @@ export function inicializarEventos() {
             );
             return;
         }
+
         const jornadaConAlimentosSinEquipo = jornadas.find((jornada) => (
             (jornada.tipo_asignacion === "menu"
                 ? Boolean(jornada.menu_id)
@@ -1246,7 +1342,6 @@ export function inicializarEventos() {
                 await cargarEventos();
                 return;
             }
-
             reiniciarFormularioEvento();
             await cargarEventos();
             const eventoGuardado = eventosActuales.find((opcion) => opcion.id === resultado.evento_id);
