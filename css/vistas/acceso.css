@@ -331,6 +331,45 @@
     box-shadow: 0 0 0 3px rgb(23 107 88 / 13%);
 }
 
+/* Campo de contraseña con botón de ojito */
+.campo-password {
+    position: relative;
+    display: flex;
+    width: 100%;
+    align-items: center;
+}
+
+.campo-password input {
+    padding-right: 44px;
+}
+
+.btn-ver-password {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #687588;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: color 150ms ease, background 150ms ease;
+}
+
+.btn-ver-password:hover {
+    background: #f1f5f9;
+    color: #176b58;
+}
+
+.btn-ver-password:focus-visible {
+    outline: 2px solid rgb(23 107 88 / 45%);
+    outline-offset: 1px;
+}
+
 .fila-etiqueta {
     display: flex;
     align-items: center;

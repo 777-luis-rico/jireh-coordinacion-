@@ -220,3 +220,28 @@ campoNuevaContrasena?.addEventListener("input", () => {
 campoConfirmarContrasena?.addEventListener("input", () => {
     if (mensajeNuevaContrasena) mensajeNuevaContrasena.hidden = true;
 });
+
+// 6. Mostrar / ocultar contraseñas
+document.querySelectorAll(".btn-ver-password").forEach((boton) => {
+    boton.addEventListener("click", () => {
+        const contenedor = boton.closest(".campo-password");
+        const input = contenedor?.querySelector("input");
+        if (!input) return;
+
+        const mostrando = input.type === "text";
+        input.type = mostrando ? "password" : "text";
+
+        boton.setAttribute("aria-pressed", String(!mostrando));
+        boton.setAttribute(
+            "aria-label",
+            mostrando ? "Mostrar contraseña" : "Ocultar contraseña"
+        );
+
+        const ojoAbierto = boton.querySelector(".icono-ojo-abierto");
+        const ojoCerrado = boton.querySelector(".icono-ojo-cerrado");
+        if (ojoAbierto && ojoCerrado) {
+            ojoAbierto.hidden = !mostrando;
+            ojoCerrado.hidden = mostrando;
+        }
+    });
+});
