@@ -1,0 +1,141 @@
+.vista-perfil {
+    padding-top: 0;
+}
+
+.cabecera-perfil {
+    overflow: hidden;
+    padding-bottom: 25px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: var(--superficie);
+    text-align: center;
+}
+
+.portada-perfil {
+    height: 140px;
+    background:
+        radial-gradient(ellipse at 15% 15%, rgb(143 224 191 / 30%), transparent 37%),
+        radial-gradient(ellipse at 82% 10%, rgb(169 201 255 / 25%), transparent 40%),
+        linear-gradient(115deg, #263b49, #24423e 55%, #354052);
+}
+
+.avatar-perfil {
+    z-index: 0;
+    width: 108px;
+    height: 108px;
+    border: 4px solid var(--superficie);
+    font-size: 25px;
+}
+
+.boton-avatar-perfil {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    margin: -54px auto 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.boton-avatar-perfil:focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 3px;
+}
+
+.etiqueta-cambiar-avatar {
+    position: absolute;
+    z-index: 1;
+    right: 1px;
+    bottom: 3px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: var(--acento);
+    color: #10211c;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.boton-avatar-perfil:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.estado-avatar {
+    margin: -7px 12px 12px;
+    color: var(--acento);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.estado-avatar:empty {
+    display: none;
+}
+
+.estado-avatar.error {
+    color: #f6b2a8;
+}
+
+.cabecera-perfil h1 {
+    margin: 0 16px 8px;
+    font-size: clamp(23px, 3vw, 31px);
+}
+
+.cabecera-perfil p {
+    margin: 0;
+    color: var(--texto-secundario);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.datos-perfil-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.tarjeta-perfil {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--superficie);
+}
+
+.tarjeta-perfil h2 {
+    margin-bottom: 16px;
+    font-size: 16px;
+}
+
+.detalles-perfil {
+    margin: 0;
+}
+
+.detalles-perfil > div {
+    display: grid;
+    grid-template-columns: minmax(105px, 0.65fr) minmax(0, 1.35fr);
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--borde);
+    font-size: 11px;
+}
+
+.detalles-perfil dt {
+    color: var(--texto-secundario);
+    font-weight: 600;
+}
+
+.detalles-perfil dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--texto);
+    overflow-wrap: anywhere;
+}
+
+.tarjeta-perfil .formulario-perfil {
+    margin-top: 0;
+}
+
