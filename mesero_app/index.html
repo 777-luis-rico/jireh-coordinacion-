@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="JIREH Servers">
+    <meta name="theme-color" content="#faf8f4">
+    <title>JIREH Servers</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/estilos.css">
+</head>
+<body>
+
+    <!-- ================================================================
+         PANTALLA 1: Inicio / Login animado (JIREH Servers)
+         ================================================================ -->
+    <section id="vista-login" class="vista vista-activa">
+        <div class="login-contenedor">
+            <div class="login-marca">
+                <div class="login-icono" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" fill="none">
+                        <path d="M12 42h40M16 42a16 16 0 0 1 32 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="32" cy="22" r="3" fill="currentColor"/>
+                        <path d="M24 14c0-3 2-5 2-8M32 13c0-3 2-5 2-8M40 14c0-3 2-5 2-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="vapor-animado"/>
+                    </svg>
+                </div>
+                <h1 class="login-titulo">JIREH <span>Servers</span></h1>
+                <p class="login-subtitulo">Atención de mesas, camarotes y cocina</p>
+            </div>
+
+            <form id="form-login" class="login-card" autocomplete="off">
+                <div class="campo">
+                    <label for="login-correo">Correo electrónico</label>
+                    <input type="email" id="login-correo" name="correo" placeholder="nombre@ejemplo.com" required inputmode="email">
+                </div>
+
+                <div class="campo">
+                    <label for="login-clave">Clave de equipo</label>
+                    <input type="text" id="login-clave" name="clave" placeholder="Ej. AB12" maxlength="4" required style="text-transform: uppercase; letter-spacing: 0.14em; font-weight: 600;">
+                </div>
+
+                <p id="login-estado" class="mensaje-estado" role="alert"></p>
+
+                <button type="submit" id="btn-ingresar" class="btn btn-primario btn-bloque">
+                    Ingresar al servicio
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         PANTALLA 2: Panel principal (Catálogo + Acciones + Entregas)
+         ================================================================ -->
+    <section id="vista-panel" class="vista">
+        <header class="topbar">
+            <div class="topbar-izq">
+                <strong class="marca-mini">JIREH Servers</strong>
+                <span id="info-evento" class="chip-info">Evento · Equipo</span>
+            </div>
+            <div class="topbar-der">
+                <span id="info-usuario" class="usuario-nombre"></span>
+                <button type="button" id="btn-salir" class="btn btn-fantasma btn-sm">Salir</button>
+            </div>
+        </header>
+
+        <main class="panel-grid">
+            <!-- Columna izquierda: Menú / Platillos y Productos (Bebidas) -->
+            <div class="panel-catalogo">
+                <div class="bloque-catalogo">
+                    <div class="bloque-titulo">
+                        <h2>Menú / Platillos</h2>
+                    </div>
+                    <div id="grid-platillos" class="grid-productos"></div>
+                </div>
+
+                <div class="bloque-catalogo">
+                    <div class="bloque-titulo">
+                        <h2>Productos / Bebidas</h2>
+                    </div>
+                    <div id="grid-bebidas" class="grid-productos"></div>
+                </div>
+            </div>
+
+            <!-- Columna derecha: Orden conjunta, Orden individual y Entregas -->
+            <aside class="panel-lateral">
+                <div class="acciones-orden">
+                    <button type="button" id="btn-orden-conjunta" class="btn btn-secundario btn-grande">
+                        Orden conjunta
+                    </button>
+                    <button type="button" id="btn-orden-individual" class="btn btn-primario btn-grande">
+                        Orden individual
+                    </button>
+                </div>
+
+                <div class="bloque-entregas">
+                    <div class="entregas-cabecera">
+                        <h2>Entregas</h2>
+                        <span id="contador-entregas" class="badge-contador">0</span>
+                    </div>
+                    <div id="lista-entregas" class="lista-entregas">
+                        <p class="vacio-texto">No hay órdenes listas por entregar.</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </section>
+
+    <!-- ================================================================
+         PANTALLA 3: Selección de orden (Platillos y Productos)
+         ================================================================ -->
+    <section id="vista-seleccion" class="vista">
+        <header class="topbar-seleccion">
+            <button type="button" id="btn-volver-panel" class="btn btn-fantasma">
+                ← Regresar
+            </button>
+            <div class="seleccion-resumen">
+                <span id="etiqueta-tipo-orden" class="chip-info">Orden individual</span>
+                <div id="resumen-seleccionados" class="chips-seleccionados">
+                    <span class="vacio-mini">Aún no seleccionas platillos</span>
+                </div>
+            </div>
+            <button type="button" id="btn-proceder-seleccion" class="btn btn-primario" disabled>
+                Proceder con orden
+            </button>
+        </header>
+
+        <main class="seleccion-grid">
+            <div class="columna-seleccion">
+                <h2>Platillos</h2>
+                <div id="seleccion-platillos" class="grid-productos-compacto"></div>
+            </div>
+            <div class="columna-seleccion">
+                <h2>Productos</h2>
+                <div id="seleccion-productos" class="grid-productos-compacto"></div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ================================================================
+         PANTALLA 4: Orden a preparar (Personalización por ítem)
+         ================================================================ -->
+    <section id="vista-preparar" class="vista">
+        <header class="topbar">
+            <button type="button" id="btn-volver-seleccion" class="btn btn-fantasma">
+                ← Regresar
+            </button>
+            <h2 class="titulo-vista">Orden a preparar</h2>
+            <span id="badge-tipo-preparar" class="chip-info">Individual</span>
+        </header>
+
+        <main class="preparar-contenedor">
+            <div class="campo campo-destino">
+                <label id="label-destino" for="input-destino">Nombre de la persona / Camarote</label>
+                <input type="text" id="input-destino" placeholder="Ej. José Antonio — Camarote 4" required>
+            </div>
+
+            <div id="lista-preparar" class="lista-preparar"></div>
+
+            <div class="campo">
+                <label for="input-notas-generales">Notas generales de la orden (opcional)</label>
+                <input type="text" id="input-notas-generales" placeholder="Ej. Llevar servilletas extra">
+            </div>
+
+            <p id="estado-orden" class="mensaje-estado" role="alert"></p>
+
+            <div class="preparar-pie">
+                <button type="button" id="btn-confirmar-orden" class="btn btn-primario btn-grande btn-bloque">
+                    Proceder y enviar a cocina
+                </button>
+            </div>
+        </main>
+    </section>
+
+    <!-- ================================================================
+         PANTALLA 5: Personalización de platillo / producto
+         ================================================================ -->
+    <section id="vista-personalizar" class="vista">
+        <header class="topbar">
+            <button type="button" id="btn-volver-preparar" class="btn btn-fantasma">
+                ← Regresar
+            </button>
+            <h2 class="titulo-vista">Personalizar</h2>
+            <div></div>
+        </header>
+
+        <main class="personalizar-grid">
+            <div class="personalizar-imagen-card">
+                <div id="pers-media" class="producto-media grande"></div>
+                <h3 id="pers-nombre">Platillo</h3>
+            </div>
+
+            <div class="personalizar-form">
+                <div class="bloque-descripcion">
+                    <span class="etiqueta-sec">Descripción</span>
+                    <p id="pers-descripcion">Sin descripción disponible.</p>
+                </div>
+
+                <div class="campo">
+                    <label for="pers-notas">¿Qué desea quitar, cambiar o agregar el cliente?</label>
+                    <textarea id="pers-notas" rows="6" placeholder="Ej. Sin cebolla, salsa aparte, bien cocido..."></textarea>
+                </div>
+
+                <button type="button" id="btn-guardar-personalizacion" class="btn btn-primario btn-grande btn-bloque">
+                    Confirmar
+                </button>
+            </div>
+        </main>
+    </section>
+
+    <!-- Modal: Detalle de entrega lista -->
+    <div id="modal-entrega" class="modal-fondo" hidden>
+        <div class="modal-card">
+            <div class="modal-cabecera">
+                <div>
+                    <span class="etiqueta-sec">Orden lista para entregar</span>
+                    <h3 id="modal-entrega-titulo">José Antonio</h3>
+                </div>
+                <button type="button" id="btn-cerrar-modal-entrega" class="btn btn-fantasma btn-sm">Cerrar</button>
+            </div>
+            <ul id="modal-entrega-items" class="modal-lista-items"></ul>
+            <p id="modal-entrega-notas" class="modal-notas"></p>
+            <button type="button" id="btn-marcar-entregada" class="btn btn-primario btn-grande btn-bloque">
+                Marcar como entregada
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module" src="./js/app.js"></script>
+</body>
+</html>
