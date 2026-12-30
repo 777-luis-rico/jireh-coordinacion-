@@ -890,3 +890,34 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* ==========================================================================
+   Fix responsive: Barra de selección PvZ1 en teléfonos y tablets verticales
+   ========================================================================== */
+@media (max-width: 860px) {
+    .topbar-seleccion {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 14px;
+    }
+
+    /* La fila de "Orden individual" + carrusel ocupa todo el ancho abajo */
+    .seleccion-resumen {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .seleccion-resumen .chip-info {
+        align-self: flex-start;
+    }
+
+    /* El carrusel de platillos ahora tiene el 100% del ancho disponible */
+    .chips-seleccionados {
+        width: 100%;
+        padding: 4px 2px 6px;
+    }
+}
