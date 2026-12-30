@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#a4d8e6" />
+  <title>JIREH Dinner</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/estilos.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- ================= LOGIN ================= -->
+  <section id="vista-login" class="pantalla">
+    <div class="login-card">
+      <h1>JIREH Dinner</h1>
+      <p class="subtitulo">Área de cocina y preparación de órdenes</p>
+
+      <form id="form-login">
+        <label for="login-email">Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="tu@correo.com" required />
+
+        <label for="login-clave">Clave del equipo</label>
+        <input type="password" id="login-clave" placeholder="Ingresa la clave" required />
+
+        <button type="submit" class="btn-primario">Entrar a cocina</button>
+        <p id="login-error" class="texto-error"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= APP PRINCIPAL ================= -->
+  <section id="vista-principal" class="pantalla oculto">
+    <header class="topbar">
+      <div>
+        <h2>JIREH Dinner</h2>
+        <span id="usuario-cocina" class="topbar-sub"></span>
+      </div>
+      <button id="btn-salir" class="btn-secundario">Salir</button>
+    </header>
+
+    <main class="contenido">
+      <!-- Órdenes a preparar -->
+      <section class="bloque">
+        <h3>Órdenes a preparar</h3>
+        <p id="mensaje-sin-ordenes" class="estado-vacio oculto">
+          Aún no se han recibido órdenes
+        </p>
+
+        <!-- Buscador con lupa -->
+        <div class="buscador">
+          <span class="icono-lupa" aria-hidden="true">🔍</span>
+          <input
+            type="text"
+            id="input-buscador"
+            placeholder="Buscar por nombre, mesa o camarote..."
+          />
+        </div>
+
+        <div id="lista-por-preparar" class="lista-ordenes"></div>
+      </section>
+
+      <!-- Órdenes en preparación -->
+      <section class="bloque">
+        <h3>Órdenes en preparación</h3>
+        <div id="lista-en-preparacion" class="lista-en-preparacion"></div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= DETALLE DE LA ORDEN ================= -->
+  <section id="vista-detalle" class="pantalla oculto">
+    <header class="topbar">
+      <button id="btn-volver" class="btn-volver">← Volver</button>
+      <h2 id="detalle-titulo">Orden</h2>
+    </header>
+
+    <main class="contenido">
+      <div id="detalle-personalizacion-general" class="nota-general oculto"></div>
+      <div id="lista-platillos-detalle" class="lista-platillos"></div>
+    </main>
+  </section>
+
+  <!-- ================= MODAL CONFIRMAR ENTREGA ================= -->
+  <div id="modal-confirmar" class="modal-overlay oculto">
+    <div class="modal-box">
+      <h3>Confirmar entrega</h3>
+      <p id="modal-texto">¿Seguro que deseas marcar esta orden como entregada?</p>
+      <div class="modal-acciones">
+        <button id="btn-confirmar-no" class="btn-secundario">No</button>
+        <button id="btn-confirmar-si" class="btn-primario">Sí, entregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts ordenados -->
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

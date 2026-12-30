@@ -1,0 +1,337 @@
+/* ===== 1. Variables y Reset ===== */
+:root {
+  --color-primario: #a4d8e6;      /* Azul cielo pastel */
+  --color-primario-oscuro: #5fa8bd;
+  --color-fondo: #f4fafc;
+  --color-tarjeta: #ffffff;
+  --color-texto: #1e2a30;
+  --color-suave: #5f727a;
+  --color-borde: #d3e9f0;
+  --color-error: #c93b3b;
+  --radio: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img {
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* ===== 2. Botones ===== */
+.btn-primario {
+  background: var(--color-primario);
+  color: var(--color-texto);
+  border: 1px solid var(--color-primario-oscuro);
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primario:active {
+  background: var(--color-primario-oscuro);
+  color: #fff;
+}
+
+.btn-secundario {
+  background: #fff;
+  color: var(--color-texto);
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-volver {
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+/* ===== 3. Login ===== */
+#vista-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(95, 168, 189, 0.14);
+}
+
+.login-card h1 {
+  font-size: 1.9rem;
+  margin-bottom: 6px;
+}
+
+.subtitulo {
+  color: var(--color-suave);
+  font-size: 0.95rem;
+  margin-bottom: 22px;
+}
+
+#form-login {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+#form-login label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+#form-login input {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--color-borde);
+  font-size: 1rem;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.texto-error {
+  color: var(--color-error);
+  font-size: 0.88rem;
+  text-align: center;
+  min-height: 18px;
+}
+
+/* ===== 4. Topbar y Contenido ===== */
+.topbar {
+  background: var(--color-primario);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar-sub {
+  font-size: 0.8rem;
+  color: var(--color-texto);
+  opacity: 0.85;
+}
+
+.contenido {
+  padding: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.bloque {
+  margin-bottom: 28px;
+}
+
+.bloque h3 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.estado-vacio {
+  color: var(--color-suave);
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+/* ===== 5. Buscador ===== */
+.buscador {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  padding: 8px 14px;
+  margin-bottom: 14px;
+  gap: 8px;
+}
+
+.buscador input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 0.95rem;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ===== 6. Tarjetas de Órdenes (a preparar) ===== */
+.lista-ordenes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tarjeta-orden {
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tarjeta-orden-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjeta-orden-nombre {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.tarjeta-orden-mesero {
+  font-size: 0.82rem;
+  color: var(--color-suave);
+}
+
+/* ===== 7. Órdenes en preparación ===== */
+.lista-en-preparacion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tarjeta-preparacion {
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.tarjeta-preparacion img {
+  width: 78px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--color-fondo);
+}
+
+.prep-acciones {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+/* ===== 8. Detalle de la orden ===== */
+.nota-general {
+  background: #fff;
+  border-left: 4px solid var(--color-primario-oscuro);
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+}
+
+.lista-platillos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tarjeta-platillo {
+  background: #fff;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.tarjeta-platillo img {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--color-fondo);
+}
+
+.platillo-info p {
+  font-size: 0.85rem;
+  color: var(--color-suave);
+  margin-top: 4px;
+}
+
+.platillo-botones {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+/* ===== 9. Modal Confirmación ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 42, 48, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: var(--radio);
+  padding: 22px;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+
+.modal-box p {
+  color: var(--color-suave);
+  margin: 10px 0 18px;
+}
+
+.modal-acciones {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}

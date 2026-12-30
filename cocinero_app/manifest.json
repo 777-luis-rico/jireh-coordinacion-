@@ -1,0 +1,9 @@
+{
+  "name": "JIREH Dinner",
+  "short_name": "JIREH Dinner",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4fafc",
+  "theme_color": "#a4d8e6",
+  "icons": []
+}
