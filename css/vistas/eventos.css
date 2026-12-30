@@ -427,83 +427,32 @@
 }
 
 /* ==========================================================================
-   Impresión / Exportar a PDF (Solo se activa con el botón Imprimir / PDF)
+   Impresión / Exportar a PDF (Centrado y en hoja blanca limpia)
    ========================================================================== */
 
 .solo-impresion {
     display: none;
 }
 
-/* Estilos temporales para capturar el evento en una hoja blanca */
-.exportando-pdf {
-    background: #ffffff !important;
-    color: #111827 !important;
-    padding: 20px !important;
-    border-radius: 0 !important;
-    border: none !important;
-}
-
-.exportando-pdf .controles-evento,
-.exportando-pdf .btn-imprimir-evento,
-.exportando-pdf .btn-descargar-pdf,
-.exportando-pdf .asignacion-evento,
-.exportando-pdf .resultado-clave-tarjeta,
-.exportando-pdf .estado-acciones-evento {
-    display: none !important;
-}
-
-.exportando-pdf .solo-impresion {
-    display: flex !important;
-}
-
-.exportando-pdf .cabecera-evento h2,
-.exportando-pdf .detalle-evento dd,
-.exportando-pdf .resumen-jornada h3,
-.exportando-pdf .lista-asignaciones,
-.exportando-pdf .lista-asignaciones li,
-.exportando-pdf .marca-impresion {
-    color: #111827 !important;
-}
-
-.exportando-pdf .descripcion-evento,
-.exportando-pdf .detalle-evento dt,
-.exportando-pdf .resumen-jornada > p,
-.exportando-pdf .fecha-emision-impresion,
-.exportando-pdf .linea-firma {
-    color: #4b5563 !important;
-}
-
-.exportando-pdf .detalles-evento {
-    background: #f9fafb !important;
-    border: 1px solid #d1d5db !important;
-    border-radius: 6px;
-    padding: 12px 14px;
-}
-
-.exportando-pdf .resumen-jornada {
-    background: #ffffff !important;
-    border: 1px solid #d1d5db !important;
-    border-radius: 6px;
-    padding: 12px 14px;
-}
-
 @media print {
     @page {
         size: letter;
-        margin: 15mm;
+        margin: 0;
     }
 
     html,
     body {
-        background: #ffffff !important;
-        color: #111827 !important;
+        width: 100% !important;
+        height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
+        background: #ffffff !important;
+        color: #111827 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
 
-    /* Ocultar toda la interfaz cuando se imprime un evento específico */
+    /* Ocultar todo el resto de la interfaz */
     body.imprimiendo-evento * {
         visibility: hidden;
     }
@@ -513,23 +462,27 @@
         visibility: visible;
     }
 
+    /* Centrar la hoja blanca con márgenes internos reales */
     body.imprimiendo-evento .tarjeta-evento-impresion {
-        position: absolute;
-        left: 0;
-        top: 0;
+        position: fixed !important;
+        inset: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        display: grid !important;
-        gap: 14px !important;
+        min-height: 100vh !important;
+        box-sizing: border-box !important;
+        margin: 0 auto !important;
+        padding: 18mm 20mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 16px !important;
         background: #ffffff !important;
         color: #111827 !important;
         border: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
     }
 
-    /* Ocultar controles, botones, claves de acceso y formularios en el PDF */
+    /* Ocultar controles, botones, claves de acceso y formularios */
     .tarjeta-evento-impresion .controles-evento,
     .tarjeta-evento-impresion .btn-imprimir-evento,
     .tarjeta-evento-impresion .btn-descargar-pdf,
@@ -549,7 +502,7 @@
         align-items: center;
         border-bottom: 2px solid #1f2937;
         padding-bottom: 10px;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
     }
 
     .marca-impresion {
@@ -564,7 +517,11 @@
         color: #4b5563 !important;
     }
 
-    /* Cabecera y estado del evento en tonos legibles sobre blanco */
+    /* Cabecera y estado del evento */
+    .tarjeta-evento-impresion .cabecera-evento {
+        align-items: center;
+    }
+
     .tarjeta-evento-impresion .cabecera-evento h2 {
         font-size: 20px;
         color: #111827 !important;
@@ -591,7 +548,7 @@
     .tarjeta-evento-impresion .detalles-evento {
         border: 1px solid #d1d5db;
         border-radius: 6px;
-        padding: 12px 14px;
+        padding: 14px 16px;
         background: #f9fafb !important;
         break-inside: avoid;
     }
@@ -609,7 +566,7 @@
     .tarjeta-evento-impresion .resumen-jornada {
         border: 1px solid #d1d5db;
         border-radius: 6px;
-        padding: 12px 14px;
+        padding: 14px 16px;
         background: #ffffff !important;
         break-inside: avoid;
     }
@@ -642,12 +599,12 @@
         color: #4b5563 !important;
     }
 
-    /* Pie de página con líneas para firmas */
+    /* Pie de página con líneas para firmas centradas */
     .pie-impresion-evento {
         justify-content: space-between;
-        gap: 40px;
-        margin-top: 32px;
-        padding-top: 12px;
+        gap: 48px;
+        margin-top: 36px;
+        padding: 12px 10px 0;
         break-inside: avoid;
     }
 
