@@ -921,3 +921,19 @@ body {
         padding: 4px 2px 6px;
     }
 }
+
+/* Desactiva el menú de imagen y selección en toda la app (iOS Safari) */
+img {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Evita que iOS seleccione el texto al dejar apretado en el cuerpo o botones */
+body, button, div {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
