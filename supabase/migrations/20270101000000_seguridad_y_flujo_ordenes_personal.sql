@@ -522,6 +522,7 @@ declare
   v_detalle_id uuid;
   v_producto public.productos%rowtype;
   v_cantidad integer;
+  v_precio numeric;
   v_personalizacion text;
 begin
   select contexto.trabajador_id, contexto.equipo_id, contexto.evento_id
@@ -655,6 +656,23 @@ begin
     from public.productos as producto
     where producto.id = (v_item->>'producto_id')::uuid;
 
+    select case
+      when exists (
+        select 1
+        from public.productos_asignacion as producto_asignado
+        where producto_asignado.asignacion_id = v_asignacion.id
+          and producto_asignado.producto_id = v_producto.id
+      ) then coalesce(v_producto.precio, 0)
+      else coalesce((
+        select producto_menu.precio
+        from public.productos_menu as producto_menu
+        where producto_menu.menu_id = v_asignacion.menu_id
+          and producto_menu.producto_id = v_producto.id
+          and producto_menu.activo
+      ), v_producto.precio, 0)
+    end
+    into v_precio;
+
     insert into public.detalles_orden (
       orden_id,
       producto_id,
@@ -668,7 +686,7 @@ begin
       v_producto.id,
       v_producto.nombre,
       v_producto.descripcion,
-      coalesce(v_producto.precio, 0),
+      v_precio,
       v_cantidad
     )
     returning id into v_detalle_id;
