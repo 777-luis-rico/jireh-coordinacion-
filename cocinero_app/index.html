@@ -48,6 +48,7 @@
         <p id="mensaje-sin-ordenes" class="estado-vacio oculto">
           Aún no se han recibido órdenes
         </p>
+        <p id="estado-ordenes" class="texto-error oculto" role="status" aria-live="polite"></p>
 
         <!-- Buscador con lupa -->
         <div class="buscador">
@@ -80,6 +81,8 @@
     <main class="contenido">
       <div id="detalle-personalizacion-general" class="nota-general oculto"></div>
       <div id="lista-platillos-detalle" class="lista-platillos"></div>
+      <p id="estado-detalle-orden" class="texto-error" role="status" aria-live="polite"></p>
+      <button id="btn-accion-orden" class="btn-primario" type="button"></button>
     </main>
   </section>
 
@@ -88,6 +91,7 @@
     <div class="modal-box">
       <h3>Confirmar entrega</h3>
       <p id="modal-texto">¿Seguro que deseas marcar esta orden como entregada?</p>
+      <p id="modal-error" class="texto-error" role="status" aria-live="polite"></p>
       <div class="modal-acciones">
         <button id="btn-confirmar-no" class="btn-secundario">No</button>
         <button id="btn-confirmar-si" class="btn-primario">Sí, entregar</button>

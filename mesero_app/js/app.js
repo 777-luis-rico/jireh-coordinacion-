@@ -18,6 +18,7 @@ const BUCKETS_PRODUCTOS = ["menu-product-images"];
 // ============================================================================
 const estado = {
     sesion: null,
+    credenciales: null,
     asignacionId: null,
     productos: [],
     tipoOrden: "individual", // "individual" | "conjunta"
@@ -186,41 +187,55 @@ formLogin.addEventListener("submit", async (e) => {
     btnIngresar.disabled = true;
     btnIngresar.textContent = "Validando...";
 
-    const { data, error } = await clienteSupabase.rpc("iniciar_sesion_equipo", {
-        p_correo: correo,
-        p_clave: clave
-    });
+    try {
+        const { data, error } = await clienteSupabase.rpc("iniciar_sesion_equipo", {
+            p_correo: correo,
+            p_clave: clave
+        });
 
-    btnIngresar.disabled = false;
-    btnIngresar.textContent = "Ingresar al servicio";
+        if (error) {
+            console.error("Error al validar el acceso del mesero:", error);
+            loginEstado.textContent = "Error al conectar con Supabase. Revisa tu conexión.";
+            return;
+        }
 
-    if (error) {
-        console.error(error);
-        loginEstado.textContent = "Error al conectar con Supabase. Revisa tu conexión.";
-        return;
+        if (!data?.ok) {
+            loginEstado.textContent = data?.mensaje || "No se pudo validar tu acceso.";
+            return;
+        }
+
+        estado.sesion = data;
+        estado.credenciales = { correo, clave };
+        estado.productos = Array.isArray(data.productos) ? data.productos : [];
+        estado.asignacionId = data.jornadas?.[0]?.asignacion_id || null;
+
+        if (!estado.asignacionId || !data.evento?.nombre || !data.equipo?.nombre) {
+            estado.sesion = null;
+            estado.credenciales = null;
+            loginEstado.textContent = "Tu equipo no tiene una jornada disponible para recibir órdenes.";
+            return;
+        }
+
+        infoEvento.textContent = `${data.evento.nombre} · ${data.equipo.nombre}`;
+        infoUsuario.textContent = data.trabajador.nombre_completo;
+
+        renderizarCatalogoPanel();
+        cargarEntregas();
+        iniciarPollingEntregas();
+        mostrarVista("panel");
+    } catch (error) {
+        console.error("Error inesperado al validar el acceso del mesero:", error);
+        loginEstado.textContent = "No se pudo conectar con el servicio. Inténtalo de nuevo.";
+    } finally {
+        btnIngresar.disabled = false;
+        btnIngresar.textContent = "Ingresar al servicio";
     }
-
-    if (!data?.ok) {
-        loginEstado.textContent = data?.mensaje || "No se pudo validar tu acceso.";
-        return;
-    }
-
-    estado.sesion = data;
-    estado.productos = Array.isArray(data.productos) ? data.productos : [];
-    estado.asignacionId = data.jornadas?.[0]?.asignacion_id || null;
-
-    infoEvento.textContent = `${data.evento.nombre} · ${data.equipo.nombre}`;
-    infoUsuario.textContent = data.trabajador.nombre_completo;
-
-    renderizarCatalogoPanel();
-    cargarEntregas();
-    iniciarPollingEntregas();
-    mostrarVista("panel");
 });
 
 btnSalir.addEventListener("click", () => {
     detenerPollingEntregas();
     estado.sesion = null;
+    estado.credenciales = null;
     estado.carrito = [];
     estado.entregas = [];
     formLogin.reset();
@@ -287,16 +302,30 @@ function renderizarCatalogoPanel() {
 }
 
 async function cargarEntregas() {
-    if (!estado.asignacionId) return;
-    const { data, error } = await clienteSupabase.rpc("listar_entregas_listas", {
-        p_asignacion_id: estado.asignacionId
-    });
-    if (error) {
-        console.error("Error cargando entregas:", error);
-        return;
+    if (!estado.asignacionId || !estado.credenciales) return;
+
+    try {
+        const { data, error } = await clienteSupabase.rpc("listar_entregas_listas", {
+            p_asignacion_id: estado.asignacionId,
+            p_correo: estado.credenciales.correo,
+            p_clave: estado.credenciales.clave
+        });
+        if (error) {
+            console.error("Error cargando entregas:", error);
+            mostrarToast("No se pudieron actualizar las entregas.");
+            return;
+        }
+        if (!data?.ok || !Array.isArray(data.entregas)) {
+            console.error("Respuesta inválida al cargar entregas:", data);
+            mostrarToast(data?.mensaje || "No se pudieron actualizar las entregas.");
+            return;
+        }
+        estado.entregas = data.entregas;
+        renderizarEntregas();
+    } catch (error) {
+        console.error("Error inesperado al cargar entregas:", error);
+        mostrarToast("No se pudieron actualizar las entregas.");
     }
-    estado.entregas = Array.isArray(data) ? data : [];
-    renderizarEntregas();
 }
 
 function renderizarEntregas() {
@@ -369,25 +398,33 @@ btnCerrarModalEntrega.addEventListener("click", () => {
 });
 
 btnMarcarEntregada.addEventListener("click", async () => {
-    if (!estado.entregaActual) return;
+    if (!estado.entregaActual || !estado.credenciales) return;
     btnMarcarEntregada.disabled = true;
 
-    const { data, error } = await clienteSupabase.rpc("marcar_orden_entregada", {
-        p_orden_id: estado.entregaActual.id
-    });
+    try {
+        const { data, error } = await clienteSupabase.rpc("marcar_orden_entregada", {
+            p_orden_id: estado.entregaActual.id,
+            p_correo: estado.credenciales.correo,
+            p_clave: estado.credenciales.clave
+        });
 
-    btnMarcarEntregada.disabled = false;
+        if (error || !data?.ok) {
+            if (error) console.error("Error al marcar la orden como entregada:", error);
+            mostrarToast(data?.mensaje || "No se pudo marcar como entregada.");
+            return;
+        }
 
-    if (error || !data?.ok) {
+        estado.entregas = estado.entregas.filter((o) => o.id !== estado.entregaActual.id);
+        renderizarEntregas();
+        modalEntrega.hidden = true;
+        estado.entregaActual = null;
+        mostrarToast("Orden marcada como entregada");
+    } catch (error) {
+        console.error("Error inesperado al marcar la orden como entregada:", error);
         mostrarToast("No se pudo marcar como entregada.");
-        return;
+    } finally {
+        btnMarcarEntregada.disabled = false;
     }
-
-    estado.entregas = estado.entregas.filter((o) => o.id !== estado.entregaActual.id);
-    renderizarEntregas();
-    modalEntrega.hidden = true;
-    estado.entregaActual = null;
-    mostrarToast("Orden marcada como entregada");
 });
 
 // ============================================================================
@@ -652,25 +689,32 @@ btnConfirmarOrden.addEventListener("click", async () => {
         personalizacion: item.personalizacion || null
     }));
 
-    const { data, error } = await clienteSupabase.rpc("crear_orden_mesero", {
-        p_asignacion_id: estado.asignacionId,
-        p_mesero_id: estado.sesion.trabajador.id,
-        p_ubicacion_entrega: destino,
-        p_notas: inputNotasGenerales.value.trim() || null,
-        p_items: itemsPayload
-    });
+    try {
+        const { data, error } = await clienteSupabase.rpc("crear_orden_mesero", {
+            p_asignacion_id: estado.asignacionId,
+            p_ubicacion_entrega: destino,
+            p_notas: inputNotasGenerales.value.trim() || null,
+            p_items: itemsPayload,
+            p_correo: estado.credenciales?.correo,
+            p_clave: estado.credenciales?.clave
+        });
 
-    btnConfirmarOrden.disabled = false;
-    btnConfirmarOrden.textContent = "Proceder y enviar a cocina";
+        if (error || !data?.ok) {
+            if (error) console.error("Error al enviar la orden a cocina:", error);
+            estadoOrden.textContent = data?.mensaje || "No se pudo enviar la orden. Intenta de nuevo.";
+            return;
+        }
 
-    if (error || !data?.ok) {
-        estadoOrden.textContent = data?.mensaje || "No se pudo enviar la orden. Intenta de nuevo.";
-        return;
+        estado.carrito = [];
+        inputDestino.value = "";
+        inputNotasGenerales.value = "";
+        mostrarToast("Orden enviada a cocina");
+        mostrarVista("panel");
+    } catch (error) {
+        console.error("Error inesperado al enviar la orden a cocina:", error);
+        estadoOrden.textContent = "No se pudo conectar con el servicio. Intenta de nuevo.";
+    } finally {
+        btnConfirmarOrden.disabled = false;
+        btnConfirmarOrden.textContent = "Proceder y enviar a cocina";
     }
-
-    estado.carrito = [];
-    inputDestino.value = "";
-    inputNotasGenerales.value = "";
-    mostrarToast("Orden enviada a cocina");
-    mostrarVista("panel");
 });
