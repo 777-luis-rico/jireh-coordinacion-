@@ -35,6 +35,66 @@
     gap: 14px;
 }
 
+.grupo-registros-evento {
+    padding: 18px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--superficie);
+}
+
+.cabecera-evento-registros {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.cabecera-evento-registros h2,
+.cabecera-evento-registros p {
+    margin: 0;
+}
+
+.cabecera-evento-registros h2 {
+    font-size: 1.15rem;
+}
+
+.cabecera-evento-registros p {
+    margin-top: 5px;
+    color: var(--texto-secundario);
+    font-size: 0.88rem;
+}
+
+.resumen-evento-registros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.tarjeta-resumen-evento {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.tarjeta-resumen-evento span {
+    color: var(--texto-secundario);
+    font-size: 0.82rem;
+}
+
+.tarjeta-resumen-evento strong {
+    font-size: 1.05rem;
+}
+
+.lista-registros-evento {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
 .tarjeta-registro {
     display: flex;
     flex-direction: column;
@@ -119,8 +179,21 @@
         gap: 10px;
     }
 
+    .grupo-registros-evento {
+        padding: 14px;
+    }
+
+    .resumen-evento-registros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .tarjeta-resumen-registros {
         padding: 14px;
+    }
+
+    .cabecera-evento-registros {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .cabecera-registro,

@@ -1,5 +1,5 @@
 @import url("./css/base.css");
-@import url("./css/layout.css");
+@import url("./css/layout.css?v=13");
 @import url("./css/vistas/perfil.css");
 @import url("./css/vistas/inicio.css");
 @import url("./css/vistas/acceso.css");
@@ -7,4 +7,4 @@
 @import url("./css/vistas/catalogo.css");
 @import url("./css/vistas/equipos.css");
 @import url("./css/vistas/eventos-formulario.css");
-@import url("./css/vistas/registros.css");
+@import url("./css/vistas/registros.css?v=13");
