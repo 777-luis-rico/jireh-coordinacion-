@@ -136,10 +136,14 @@ export const DOM = {
     registros: {
         estado: document.getElementById("estado-registros"),
         botonActualizar: document.getElementById("boton-actualizar-registros"),
-        totalVendido: document.getElementById("total-vendido-registros"),
-        totalCobrado: document.getElementById("total-cobrado-registros"),
-        totalPendiente: document.getElementById("total-pendiente-registros"),
-        totalVerificar: document.getElementById("total-verificar-registros"),
+        encabezadoLista: document.getElementById("encabezado-lista-eventos-registros"),
+        listaEventos: document.getElementById("lista-eventos-registros"),
+        detalleEvento: document.getElementById("detalle-evento-registros"),
+        botonVolverEventos: document.getElementById("boton-volver-eventos-registros"),
+        botonImprimir: document.getElementById("boton-imprimir-registro"),
+        tituloEvento: document.getElementById("titulo-detalle-evento-registro"),
+        fechaEvento: document.getElementById("fecha-detalle-evento-registro"),
+        resumenEvento: document.getElementById("resumen-detalle-evento-registro"),
         lista: document.getElementById("lista-registros")
     }
 };

@@ -1,5 +1,7 @@
 import { clienteSupabase } from "../configuracion/supabase.js";
-import { DOM } from "../ui/elementos.js?v=2";
+import { DOM } from "../ui/elementos.js?v=3";
+
+let eventoSeleccionado = null;
 
 function formatearMonto(importe) {
     return `$${Number(importe || 0).toLocaleString("es-MX", {
@@ -15,6 +17,22 @@ function formatearFecha(fecha) {
     }).format(new Date(fecha));
 }
 
+function formatearFechaEvento(fechaInicio, fechaFin) {
+    const formatearDia = (fecha) => {
+        if (!fecha) return null;
+        const [anio, mes, dia] = fecha.split("-").map(Number);
+        if (!anio || !mes || !dia) return fecha;
+        return new Intl.DateTimeFormat("es-MX", {
+            dateStyle: "medium"
+        }).format(new Date(anio, mes - 1, dia));
+    };
+
+    const inicio = formatearDia(fechaInicio);
+    const fin = formatearDia(fechaFin);
+    if (inicio && fin && fechaInicio !== fechaFin) return `${inicio} – ${fin}`;
+    return inicio || "Fecha no disponible";
+}
+
 function crearElemento(etiqueta, clase, texto) {
     const elemento = document.createElement(etiqueta);
     if (clase) elemento.className = clase;
@@ -27,7 +45,7 @@ function crearTarjetaRegistro(registro) {
     const cabecera = crearElemento("div", "cabecera-registro");
     const titulo = document.createElement("div");
     titulo.append(
-        crearElemento("h2", "", registro.pagador),
+        crearElemento("h3", "", registro.pagador),
         crearElemento(
             "p",
             "",
@@ -40,7 +58,7 @@ function crearTarjetaRegistro(registro) {
         registro.estado === "pagada"
             ? "Pagada"
             : registro.estado === "por_verificar"
-                ? "Sin registro previo"
+                ? "Por verificar"
                 : "Pendiente"
     );
     cabecera.append(titulo, estado);
@@ -101,64 +119,134 @@ function resumirEvento(registros) {
     return resumen;
 }
 
-function renderizarRegistros(registros) {
-    DOM.registros.lista.textContent = "";
+function agruparRegistrosPorEvento(registros) {
     const eventos = new Map();
 
     registros.forEach((registro) => {
-        const nombreEvento = registro.evento || "Evento sin nombre";
-        const claveEvento = String(registro.evento_id || nombreEvento);
-        if (!eventos.has(claveEvento)) {
-            eventos.set(claveEvento, {
-                nombre: nombreEvento,
+        const nombre = registro.evento || "Evento sin nombre";
+        const fechaInicio = registro.evento_fecha_inicio || null;
+        const clave = String(
+            registro.evento_id || `${nombre}:${fechaInicio || "sin-fecha"}`
+        );
+        if (!eventos.has(clave)) {
+            eventos.set(clave, {
+                id: clave,
+                nombre,
+                fechaInicio,
+                fechaFin: registro.evento_fecha_fin || null,
                 registros: []
             });
         }
-        eventos.get(claveEvento).registros.push(registro);
+        eventos.get(clave).registros.push(registro);
     });
 
-    eventos.forEach((evento) => {
-        const grupo = crearElemento("section", "grupo-registros-evento");
-        const cabecera = crearElemento("header", "cabecera-evento-registros");
-        const titulo = document.createElement("div");
-        const cantidadCuentas = evento.registros.length;
-        titulo.append(
-            crearElemento("h2", "", evento.nombre),
-            crearElemento(
-                "p",
-                "",
-                `${cantidadCuentas} ${cantidadCuentas === 1 ? "cuenta registrada" : "cuentas registradas"}`
-            )
+    return Array.from(eventos.values())
+        .map((evento) => ({
+            ...evento,
+            resumen: resumirEvento(evento.registros)
+        }))
+        .sort((a, b) => (
+            String(b.fechaInicio || "").localeCompare(String(a.fechaInicio || ""))
+            || a.nombre.localeCompare(b.nombre, "es-MX")
+        ));
+}
+
+function crearTarjetaEvento(evento) {
+    const tarjeta = crearElemento("article", "tarjeta-evento-registros");
+    const encabezado = crearElemento("div", "encabezado-evento-registros");
+    const informacion = document.createElement("div");
+    informacion.append(
+        crearElemento("h2", "", evento.nombre),
+        crearElemento(
+            "p",
+            "",
+            `${formatearFechaEvento(evento.fechaInicio, evento.fechaFin)} · ${evento.registros.length} ${
+                evento.registros.length === 1 ? "cuenta" : "cuentas"
+            }`
+        )
+    );
+    encabezado.append(
+        informacion,
+        crearElemento("strong", "total-vendido-evento", formatearMonto(evento.resumen.vendido))
+    );
+
+    const resumen = crearElemento("div", "resumen-evento-registros");
+    [
+        ["Total vendido", evento.resumen.vendido],
+        ["Cobrado", evento.resumen.cobrado],
+        ["Pendiente", evento.resumen.pendiente]
+    ].forEach(([etiqueta, importe]) => {
+        const tarjetaResumen = crearElemento("article", "tarjeta-resumen-evento");
+        tarjetaResumen.append(
+            crearElemento("span", "", etiqueta),
+            crearElemento("strong", "", formatearMonto(importe))
         );
-        cabecera.append(titulo);
-
-        const totales = resumirEvento(evento.registros);
-        const resumen = crearElemento("div", "resumen-evento-registros");
-        [
-            ["Vendido", totales.vendido],
-            ["Cobrado", totales.cobrado],
-            ["Pendiente", totales.pendiente],
-            ["Por verificar", totales.porVerificar]
-        ].forEach(([etiqueta, importe]) => {
-            const tarjeta = crearElemento("article", "tarjeta-resumen-evento");
-            tarjeta.append(
-                crearElemento("span", "", etiqueta),
-                crearElemento("strong", "", formatearMonto(importe))
-            );
-            resumen.appendChild(tarjeta);
-        });
-
-        const lista = crearElemento("div", "lista-registros-evento");
-        evento.registros.forEach((registro) => {
-            lista.appendChild(crearTarjetaRegistro(registro));
-        });
-        grupo.append(cabecera, resumen, lista);
-        DOM.registros.lista.appendChild(grupo);
+        resumen.appendChild(tarjetaResumen);
     });
+
+    const botonVer = crearElemento("button", "boton boton-secundario", "Ver");
+    botonVer.type = "button";
+    botonVer.addEventListener("click", () => abrirDetalleEvento(evento));
+    tarjeta.append(encabezado, resumen, botonVer);
+    return tarjeta;
+}
+
+function renderizarListaEventos(eventos) {
+    DOM.registros.listaEventos.textContent = "";
+    eventos.forEach((evento) => {
+        DOM.registros.listaEventos.appendChild(crearTarjetaEvento(evento));
+    });
+}
+
+function renderizarDetalleEvento(evento) {
+    DOM.registros.tituloEvento.textContent = evento.nombre;
+    DOM.registros.fechaEvento.textContent = formatearFechaEvento(
+        evento.fechaInicio,
+        evento.fechaFin
+    );
+    DOM.registros.resumenEvento.textContent = "";
+    [
+        ["Total vendido", evento.resumen.vendido],
+        ["Total cobrado", evento.resumen.cobrado],
+        ["Pendiente de cobro", evento.resumen.pendiente],
+        ["Por verificar", evento.resumen.porVerificar]
+    ].forEach(([etiqueta, importe]) => {
+        const tarjeta = crearElemento("article", "tarjeta-resumen-registros");
+        tarjeta.append(
+            crearElemento("span", "", etiqueta),
+            crearElemento("strong", "", formatearMonto(importe))
+        );
+        DOM.registros.resumenEvento.appendChild(tarjeta);
+    });
+
+    DOM.registros.lista.textContent = "";
+    evento.registros.forEach((registro) => {
+        DOM.registros.lista.appendChild(crearTarjetaRegistro(registro));
+    });
+}
+
+function abrirDetalleEvento(evento) {
+    eventoSeleccionado = evento;
+    renderizarDetalleEvento(evento);
+    DOM.registros.encabezadoLista.hidden = true;
+    DOM.registros.botonActualizar.hidden = true;
+    DOM.registros.listaEventos.hidden = true;
+    DOM.registros.estado.hidden = true;
+    DOM.registros.detalleEvento.hidden = false;
+}
+
+function mostrarListaEventos() {
+    eventoSeleccionado = null;
+    DOM.registros.encabezadoLista.hidden = false;
+    DOM.registros.botonActualizar.hidden = false;
+    DOM.registros.listaEventos.hidden = false;
+    DOM.registros.estado.hidden = false;
+    DOM.registros.detalleEvento.hidden = true;
 }
 
 async function cargarRegistros() {
     DOM.registros.botonActualizar.disabled = true;
+    DOM.registros.estado.hidden = false;
     DOM.registros.estado.textContent = "Cargando registros...";
 
     try {
@@ -176,14 +264,22 @@ async function cargarRegistros() {
             return;
         }
 
-        DOM.registros.totalVendido.textContent = formatearMonto(data.total_vendido);
-        DOM.registros.totalCobrado.textContent = formatearMonto(data.total_cobrado);
-        DOM.registros.totalPendiente.textContent = formatearMonto(data.total_pendiente);
-        DOM.registros.totalVerificar.textContent = formatearMonto(data.total_por_verificar);
-        renderizarRegistros(data.registros);
-        DOM.registros.estado.textContent = data.registros.length
+        const eventos = agruparRegistrosPorEvento(data.registros);
+        renderizarListaEventos(eventos);
+        DOM.registros.estado.textContent = eventos.length
             ? ""
             : "Todavía no hay ventas registradas.";
+
+        if (eventoSeleccionado) {
+            const eventoActualizado = eventos.find(
+                (evento) => evento.id === eventoSeleccionado.id
+            );
+            if (eventoActualizado) {
+                abrirDetalleEvento(eventoActualizado);
+            } else {
+                mostrarListaEventos();
+            }
+        }
     } catch (error) {
         console.error("Error inesperado al cargar registros de cobros:", error);
         DOM.registros.estado.textContent = "No se pudieron cargar los registros. Inténtalo de nuevo.";
@@ -194,6 +290,8 @@ async function cargarRegistros() {
 
 export function inicializarRegistros() {
     DOM.registros.botonActualizar.addEventListener("click", cargarRegistros);
+    DOM.registros.botonVolverEventos.addEventListener("click", mostrarListaEventos);
+    DOM.registros.botonImprimir.addEventListener("click", () => window.print());
     window.addEventListener("hashchange", () => {
         if (window.location.hash === "#registros") cargarRegistros();
     });

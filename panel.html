@@ -8,7 +8,7 @@
     <meta name="description" content="JIREH Coordinación: plataforma para organizar eventos y servicios.">
     <meta name="robots" content="noindex, nofollow">
     <title>JIREH Coordinación</title>
-    <link rel="stylesheet" href="styles.css?v=13">
+    <link rel="stylesheet" href="styles.css?v=15">
 </head>
 
 <body class="cargando-panel">
@@ -500,10 +500,10 @@
             <section class="contenido-principal" id="registros"
                 aria-labelledby="titulo-registros" hidden>
                 <div class="seccion-panel">
-                    <div class="encabezado-seccion">
+                    <div class="encabezado-seccion" id="encabezado-lista-eventos-registros">
                         <div>
                             <h1 id="titulo-registros">Registros de ventas y cobros</h1>
-                            <p>Revisa por evento quién compró, qué pidió y cuánto se vendió y se cobró.</p>
+                            <p>Consulta el historial de eventos con ventas, compradores y cobros.</p>
                         </div>
                         <button class="boton boton-secundario" id="boton-actualizar-registros" type="button">
                             Actualizar
@@ -512,25 +512,24 @@
                     <p class="estado-registros" id="estado-registros" role="status" aria-live="polite">
                         Selecciona Registros para cargar las ventas.
                     </p>
-                    <div class="resumen-registros" aria-label="Totales de ventas">
-                        <article class="tarjeta-resumen-registros">
-                            <span>Total vendido</span>
-                            <strong id="total-vendido-registros">$0.00</strong>
-                        </article>
-                        <article class="tarjeta-resumen-registros">
-                            <span>Total cobrado</span>
-                            <strong id="total-cobrado-registros">$0.00</strong>
-                        </article>
-                        <article class="tarjeta-resumen-registros">
-                            <span>Pendiente de cobro</span>
-                            <strong id="total-pendiente-registros">$0.00</strong>
-                        </article>
-                        <article class="tarjeta-resumen-registros">
-                            <span>Histórico por verificar</span>
-                            <strong id="total-verificar-registros">$0.00</strong>
-                        </article>
-                    </div>
-                    <div class="lista-registros" id="lista-registros"></div>
+                    <div class="lista-eventos-registros" id="lista-eventos-registros"></div>
+                    <section class="detalle-evento-registros" id="detalle-evento-registros"
+                        aria-labelledby="titulo-detalle-evento-registro" hidden>
+                        <div class="acciones-detalle-evento-registros">
+                            <button class="boton boton-secundario" id="boton-volver-eventos-registros" type="button">
+                                ← Todos los eventos
+                            </button>
+                            <button class="boton boton-primario" id="boton-imprimir-registro" type="button">
+                                Imprimir / guardar como PDF
+                            </button>
+                        </div>
+                        <h2 id="titulo-detalle-evento-registro"></h2>
+                        <p class="fecha-detalle-evento-registro" id="fecha-detalle-evento-registro"></p>
+                        <div class="resumen-registros" id="resumen-detalle-evento-registro"
+                            aria-label="Totales del evento"></div>
+                        <h3>Clientes y pedidos</h3>
+                        <div class="lista-registros" id="lista-registros"></div>
+                    </section>
                 </div>
             </section>
 
@@ -598,7 +597,7 @@
             aria-label="Cerrar notificación">×</button>
     </div>
 
-    <script type="module" src="js/main.js?v=2"></script>
+    <script type="module" src="js/main.js?v=3"></script>
 
 </body>
 

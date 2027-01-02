@@ -1,4 +1,4 @@
-import { DOM } from "../ui/elementos.js?v=2";
+import { DOM } from "../ui/elementos.js?v=3";
 
 const vistasNavegacion = new Map([
     ["#inicio", DOM.vistas.panel],

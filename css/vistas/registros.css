@@ -1,3 +1,11 @@
+.encabezado-seccion#encabezado-lista-eventos-registros[hidden],
+#boton-actualizar-registros[hidden],
+#estado-registros[hidden],
+#lista-eventos-registros[hidden],
+#detalle-evento-registros[hidden] {
+    display: none;
+}
+
 .resumen-registros {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -35,40 +43,54 @@
     gap: 14px;
 }
 
-.grupo-registros-evento {
+.lista-eventos-registros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.tarjeta-evento-registros {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     padding: 18px;
     border: 1px solid var(--borde);
     border-radius: 10px;
     background: var(--superficie);
 }
 
-.cabecera-evento-registros {
+.encabezado-evento-registros {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 14px;
 }
 
-.cabecera-evento-registros h2,
-.cabecera-evento-registros p {
+.encabezado-evento-registros h2,
+.encabezado-evento-registros p {
     margin: 0;
 }
 
-.cabecera-evento-registros h2 {
+.encabezado-evento-registros h2 {
     font-size: 1.15rem;
 }
 
-.cabecera-evento-registros p {
+.encabezado-evento-registros p {
     margin-top: 5px;
     color: var(--texto-secundario);
     font-size: 0.88rem;
 }
 
+.total-vendido-evento {
+    flex: 0 0 auto;
+    font-size: 1.2rem;
+    white-space: nowrap;
+}
+
 .resumen-evento-registros {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin: 16px 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
 }
 
 .tarjeta-resumen-evento {
@@ -80,6 +102,10 @@
     border-radius: 8px;
 }
 
+.tarjeta-evento-registros .tarjeta-resumen-evento {
+    padding: 10px;
+}
+
 .tarjeta-resumen-evento span {
     color: var(--texto-secundario);
     font-size: 0.82rem;
@@ -89,10 +115,25 @@
     font-size: 1.05rem;
 }
 
-.lista-registros-evento {
+.detalle-evento-registros {
+    margin-top: 18px;
+}
+
+.acciones-detalle-evento-registros {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
     gap: 12px;
+    margin-bottom: 18px;
+}
+
+.detalle-evento-registros > h2,
+.detalle-evento-registros > h3 {
+    margin: 0 0 8px;
+}
+
+.fecha-detalle-evento-registro {
+    margin: 0 0 18px;
+    color: var(--texto-secundario);
 }
 
 .tarjeta-registro {
@@ -110,13 +151,13 @@
     gap: 14px;
 }
 
-.cabecera-registro h2,
+.cabecera-registro h3,
 .cabecera-registro p,
 .detalle-registro {
     margin: 0;
 }
 
-.cabecera-registro h2 {
+.cabecera-registro h3 {
     font-size: 1.08rem;
 }
 
@@ -179,10 +220,6 @@
         gap: 10px;
     }
 
-    .grupo-registros-evento {
-        padding: 14px;
-    }
-
     .resumen-evento-registros {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -191,8 +228,17 @@
         padding: 14px;
     }
 
-    .cabecera-evento-registros {
+    .tarjeta-evento-registros .tarjeta-resumen-evento:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .encabezado-evento-registros {
         align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .acciones-detalle-evento-registros {
+        align-items: stretch;
         flex-direction: column;
     }
 
@@ -200,5 +246,72 @@
     .pie-registro {
         align-items: flex-start;
         flex-direction: column;
+    }
+}
+
+@media print {
+    @page {
+        size: letter;
+        margin: 12mm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+        color: #111 !important;
+    }
+
+    .barra-lateral,
+    .barra-superior,
+    .fondo-movil,
+    #encabezado-lista-eventos-registros,
+    #boton-actualizar-registros,
+    .acciones-detalle-evento-registros,
+    .lista-eventos-registros {
+        display: none !important;
+    }
+
+    .contenido {
+        min-height: 0 !important;
+        margin: 0 !important;
+    }
+
+    .contenido-principal {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #registros:not([hidden]) {
+        display: block !important;
+    }
+
+    .tarjeta-registro,
+    .tarjeta-resumen-registros {
+        break-inside: avoid;
+        border-color: #bbb;
+        background: #fff;
+        color: #111;
+        page-break-inside: avoid;
+    }
+
+    #detalle-evento-registros,
+    #detalle-evento-registros h2,
+    #detalle-evento-registros h3 {
+        color: #111;
+    }
+
+    .detalle-registro,
+    .pie-registro span,
+    .tarjeta-resumen-registros span,
+    .fecha-detalle-evento-registro {
+        color: #333;
+    }
+
+    .estado-registro {
+        border: 1px solid #888;
+        background: #fff !important;
+        color: #111 !important;
     }
 }

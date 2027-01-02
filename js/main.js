@@ -1,12 +1,12 @@
-import { DOM } from "./ui/elementos.js?v=2";
+import { DOM } from "./ui/elementos.js?v=3";
 import { mostrarEstado } from "./ui/utilidades.js";
-import { inicializarNavegacion } from "./modulos/navegacion.js?v=2";
+import { inicializarNavegacion } from "./modulos/navegacion.js?v=3";
 import { inicializarAutenticacion } from "./modulos/autenticacion.js";
 import { cargarPerfilCoordinador, inicializarPerfil } from "./modulos/perfil.js";
 import { inicializarProductos } from "./modulos/productos.js";
 import { cargarMenus, inicializarMenus } from "./modulos/menus.js";
 import { cargarEquipos, inicializarEquipos } from "./modulos/equipos.js";
-import { inicializarRegistros } from "./modulos/registros.js?v=2";
+import { inicializarRegistros } from "./modulos/registros.js?v=3";
 import {
     cargarEventos,
     cargarOpcionesAsignacion,
