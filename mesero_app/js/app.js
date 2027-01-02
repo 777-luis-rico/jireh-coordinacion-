@@ -32,7 +32,9 @@ const estado = {
     timerEntregas: null,
     entregasCargadasUnaVez: false,
     cuentas: [],
-    cuentaActual: null
+    cuentaActual: null,
+    aceptaOrdenes: false,
+    timerCierreOrdenes: null
 };
 
 // ============================================================================
@@ -57,6 +59,7 @@ const btnIngresar = document.getElementById("btn-ingresar");
 // Panel
 const infoEvento = document.getElementById("info-evento");
 const infoUsuario = document.getElementById("info-usuario");
+const estadoHorarioMesero = document.getElementById("estado-horario-mesero");
 const btnSalir = document.getElementById("btn-salir");
 const gridPlatillos = document.getElementById("grid-platillos");
 const gridBebidas = document.getElementById("grid-bebidas");
@@ -66,6 +69,36 @@ const btnActivarAvisos = document.getElementById("btn-activar-avisos");
 const btnAbrirCuentas = document.getElementById("btn-abrir-cuentas");
 const listaEntregas = document.getElementById("lista-entregas");
 const contadorEntregas = document.getElementById("contador-entregas");
+
+function actualizarDisponibilidadOrdenes(jornadas, aceptaOrdenes) {
+    if (estado.timerCierreOrdenes !== null) {
+        window.clearTimeout(estado.timerCierreOrdenes);
+        estado.timerCierreOrdenes = null;
+    }
+
+    const ahora = Date.now();
+    const siguientes = (Array.isArray(jornadas) ? jornadas : [])
+        .map((jornada) => ({
+            termina: new Date(jornada.termina_en).getTime()
+        }))
+        .filter((jornada) => Number.isFinite(jornada.termina) && jornada.termina > ahora)
+        .sort((a, b) => a.termina - b.termina);
+
+    estado.aceptaOrdenes = aceptaOrdenes && siguientes.length > 0;
+    btnOrdenConjunta.disabled = !estado.aceptaOrdenes;
+    btnOrdenIndividual.disabled = !estado.aceptaOrdenes;
+    estadoHorarioMesero.textContent = estado.aceptaOrdenes
+        ? ""
+        : "Terminó el horario para nuevas órdenes. Puedes terminar y cobrar los pedidos de este evento.";
+
+    if (estado.aceptaOrdenes) {
+        const demora = Math.max(0, siguientes[0].termina - Date.now()) + 250;
+        estado.timerCierreOrdenes = window.setTimeout(() => {
+            estado.timerCierreOrdenes = null;
+            actualizarDisponibilidadOrdenes(jornadas, true);
+        }, demora);
+    }
+}
 
 // Selección
 const btnVolverPanel = document.getElementById("btn-volver-panel");
@@ -293,6 +326,10 @@ formLogin.addEventListener("submit", async (e) => {
             return;
         }
 
+        actualizarDisponibilidadOrdenes(
+            data.jornadas,
+            data.acepta_ordenes !== false
+        );
         infoEvento.textContent = `${data.evento.nombre} · ${data.equipo.nombre}`;
         infoUsuario.textContent = data.trabajador.nombre_completo;
 
@@ -311,12 +348,18 @@ formLogin.addEventListener("submit", async (e) => {
 
 btnSalir.addEventListener("click", () => {
     detenerPollingEntregas();
+    if (estado.timerCierreOrdenes !== null) {
+        window.clearTimeout(estado.timerCierreOrdenes);
+        estado.timerCierreOrdenes = null;
+    }
     estado.sesion = null;
     estado.credenciales = null;
+    estado.aceptaOrdenes = false;
     estado.carrito = [];
     estado.entregas = [];
     estado.cuentas = [];
     estado.entregasCargadasUnaVez = false;
+    estadoHorarioMesero.textContent = "";
     formLogin.reset();
     loginEstado.textContent = "";
     mostrarVista("login");

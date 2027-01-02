@@ -6,12 +6,12 @@ import { cargarPerfilCoordinador, inicializarPerfil } from "./modulos/perfil.js"
 import { inicializarProductos } from "./modulos/productos.js";
 import { cargarMenus, inicializarMenus } from "./modulos/menus.js";
 import { cargarEquipos, inicializarEquipos } from "./modulos/equipos.js";
-import { inicializarRegistros } from "./modulos/registros.js?v=3";
+import { inicializarRegistros } from "./modulos/registros.js?v=4";
 import {
     cargarEventos,
     cargarOpcionesAsignacion,
     inicializarEventos
-} from "./modulos/eventos.js";
+} from "./modulos/eventos.js?v=2";
 
 async function cargarDatosIniciales() {
     try {

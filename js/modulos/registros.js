@@ -151,6 +151,43 @@ function agruparRegistrosPorEvento(registros) {
         ));
 }
 
+function obtenerPeriodoEvento(fecha) {
+    const coincidencia = /^(\d{4})-(\d{2})-\d{2}$/.exec(fecha || "");
+    if (!coincidencia) {
+        return {
+            anio: "sin-fecha",
+            etiquetaAnio: "Sin fecha",
+            mes: "00",
+            etiquetaMes: "Sin mes"
+        };
+    }
+
+    const [, anio, mes] = coincidencia;
+    const nombreMes = new Intl.DateTimeFormat("es-MX", {
+        month: "long"
+    }).format(new Date(Number(anio), Number(mes) - 1, 1));
+
+    return {
+        anio,
+        etiquetaAnio: anio,
+        mes,
+        etiquetaMes: `${nombreMes[0].toLocaleUpperCase("es-MX")}${nombreMes.slice(1)}`
+    };
+}
+
+function crearResumenPeriodo(etiqueta, cantidad) {
+    const resumen = document.createElement("summary");
+    resumen.append(
+        crearElemento("span", "titulo-grupo-periodo", etiqueta),
+        crearElemento(
+            "span",
+            "contador-grupo-periodo",
+            `${cantidad} ${cantidad === 1 ? "evento" : "eventos"}`
+        )
+    );
+    return resumen;
+}
+
 function crearTarjetaEvento(evento) {
     const tarjeta = crearElemento("article", "tarjeta-evento-registros");
     const encabezado = crearElemento("div", "encabezado-evento-registros");
@@ -193,8 +230,57 @@ function crearTarjetaEvento(evento) {
 
 function renderizarListaEventos(eventos) {
     DOM.registros.listaEventos.textContent = "";
+
+    const anios = new Map();
     eventos.forEach((evento) => {
-        DOM.registros.listaEventos.appendChild(crearTarjetaEvento(evento));
+        const periodo = obtenerPeriodoEvento(evento.fechaInicio);
+        if (!anios.has(periodo.anio)) {
+            anios.set(periodo.anio, {
+                etiqueta: periodo.etiquetaAnio,
+                meses: new Map()
+            });
+        }
+        const grupoAnio = anios.get(periodo.anio);
+        if (!grupoAnio.meses.has(periodo.mes)) {
+            grupoAnio.meses.set(periodo.mes, {
+                etiqueta: periodo.etiquetaMes,
+                eventos: []
+            });
+        }
+        grupoAnio.meses.get(periodo.mes).eventos.push(evento);
+    });
+
+    const listaAnios = Array.from(anios.entries()).sort(([anioA], [anioB]) => (
+        anioA === "sin-fecha" ? 1
+            : anioB === "sin-fecha" ? -1
+                : Number(anioB) - Number(anioA)
+    ));
+
+    listaAnios.forEach(([anio, grupoAnio], indiceAnio) => {
+        const grupo = crearElemento("details", "grupo-registros-anio");
+        grupo.open = indiceAnio === 0;
+        const cantidadAnual = Array.from(grupoAnio.meses.values())
+            .reduce((total, grupoMes) => total + grupoMes.eventos.length, 0);
+        grupo.appendChild(crearResumenPeriodo(grupoAnio.etiqueta, cantidadAnual));
+
+        const listaMeses = Array.from(grupoAnio.meses.entries()).sort(
+            ([mesA], [mesB]) => Number(mesB) - Number(mesA)
+        );
+        listaMeses.forEach(([, grupoMes], indiceMes) => {
+            const detalleMes = crearElemento("details", "grupo-registros-mes");
+            detalleMes.open = indiceAnio === 0 && indiceMes === 0;
+            detalleMes.appendChild(
+                crearResumenPeriodo(grupoMes.etiqueta, grupoMes.eventos.length)
+            );
+            const lista = crearElemento("div", "lista-eventos-registros");
+            grupoMes.eventos.forEach((evento) => {
+                lista.appendChild(crearTarjetaEvento(evento));
+            });
+            detalleMes.appendChild(lista);
+            grupo.appendChild(detalleMes);
+        });
+
+        DOM.registros.listaEventos.appendChild(grupo);
     });
 }
 

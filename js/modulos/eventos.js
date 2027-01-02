@@ -350,7 +350,7 @@ function crearTarjetaEvento(evento) {
     tarjeta.append(resultadoClave);
 
     if (evento.estado === "programado") {
-        const botonQuitar = crearElemento("button", "boton boton-peligro", "Quitar evento");
+        const botonQuitar = crearElemento("button", "boton boton-peligro", "Cancelar evento");
         botonQuitar.type = "button";
         botonQuitar.dataset.cancelarEvento = evento.id;
         controles.append(botonQuitar);
@@ -1001,7 +1001,7 @@ async function manejarAccionEvento(evento, lista) {
     const botonQuitar = evento.target.closest("[data-cancelar-evento]");
     if (botonQuitar && lista.contains(botonQuitar)) {
         if (!window.confirm(
-            "El evento se marcará como cancelado y dejará de aparecer en próximos eventos. ¿Continuar?"
+            "Se cancelará el evento antes de su inicio. No se puede cancelar si ya tiene órdenes. ¿Continuar?"
         )) {
             return;
         }
@@ -1015,7 +1015,13 @@ async function manejarAccionEvento(evento, lista) {
                 .querySelector(".estado-acciones-evento");
             if (error) {
                 console.error("Error al quitar el evento:", error);
-                mostrarEstado(estado, "No se pudo quitar el evento. Inténtalo de nuevo.", true);
+                mostrarEstado(
+                    estado,
+                    error.code === "22023"
+                        ? "Solo puedes cancelar un evento antes de que inicie y si aún no tiene órdenes."
+                        : "No se pudo cancelar el evento. Inténtalo de nuevo.",
+                    true
+                );
                 return;
             }
             if (cancelado !== true) {

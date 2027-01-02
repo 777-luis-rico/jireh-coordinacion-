@@ -49,6 +49,62 @@
     gap: 14px;
 }
 
+.grupo-registros-anio,
+.grupo-registros-mes {
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--superficie);
+}
+
+.grupo-registros-anio {
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+
+.grupo-registros-anio > summary,
+.grupo-registros-mes > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.grupo-registros-anio > summary::-webkit-details-marker,
+.grupo-registros-mes > summary::-webkit-details-marker {
+    display: none;
+}
+
+.grupo-registros-anio > summary {
+    padding: 16px 18px;
+    font-size: 1.08rem;
+    font-weight: 700;
+}
+
+.grupo-registros-mes {
+    margin: 0 12px 12px;
+}
+
+.grupo-registros-mes > summary {
+    padding: 13px 14px;
+    font-weight: 600;
+}
+
+.titulo-grupo-periodo {
+    text-transform: capitalize;
+}
+
+.contador-grupo-periodo {
+    color: var(--texto-secundario);
+    font-size: 0.88rem;
+    font-weight: 400;
+}
+
+.grupo-registros-mes > .lista-eventos-registros {
+    padding: 0 12px 12px;
+}
+
 .tarjeta-evento-registros {
     display: flex;
     flex-direction: column;
