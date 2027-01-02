@@ -22,13 +22,17 @@ const estado = {
     asignacionId: null,
     productos: [],
     tipoOrden: "individual", // "individual" | "conjunta"
+    cuentasSeparadas: false,
     // Ahora cada elemento en carrito es UNA unidad individual:
     // [{ uid, producto, personalizacion }]
     carrito: [],
     uidPersonalizando: null,
     entregas: [],
     entregaActual: null,
-    timerEntregas: null
+    timerEntregas: null,
+    entregasCargadasUnaVez: false,
+    cuentas: [],
+    cuentaActual: null
 };
 
 // ============================================================================
@@ -37,6 +41,7 @@ const estado = {
 const vistas = {
     login: document.getElementById("vista-login"),
     panel: document.getElementById("vista-panel"),
+    cuentas: document.getElementById("vista-cuentas"),
     seleccion: document.getElementById("vista-seleccion"),
     preparar: document.getElementById("vista-preparar"),
     personalizar: document.getElementById("vista-personalizar")
@@ -57,6 +62,8 @@ const gridPlatillos = document.getElementById("grid-platillos");
 const gridBebidas = document.getElementById("grid-bebidas");
 const btnOrdenConjunta = document.getElementById("btn-orden-conjunta");
 const btnOrdenIndividual = document.getElementById("btn-orden-individual");
+const btnActivarAvisos = document.getElementById("btn-activar-avisos");
+const btnAbrirCuentas = document.getElementById("btn-abrir-cuentas");
 const listaEntregas = document.getElementById("lista-entregas");
 const contadorEntregas = document.getElementById("contador-entregas");
 
@@ -73,6 +80,8 @@ const btnVolverSeleccion = document.getElementById("btn-volver-seleccion");
 const badgeTipoPreparar = document.getElementById("badge-tipo-preparar");
 const labelDestino = document.getElementById("label-destino");
 const inputDestino = document.getElementById("input-destino");
+const controlCuentasSeparadas = document.getElementById("control-cuentas-separadas");
+const checkboxCuentasSeparadas = document.getElementById("checkbox-cuentas-separadas");
 const inputNotasGenerales = document.getElementById("input-notas-generales");
 const listaPreparar = document.getElementById("lista-preparar");
 const estadoOrden = document.getElementById("estado-orden");
@@ -92,7 +101,24 @@ const modalEntregaTitulo = document.getElementById("modal-entrega-titulo");
 const modalEntregaItems = document.getElementById("modal-entrega-items");
 const modalEntregaNotas = document.getElementById("modal-entrega-notas");
 const btnCerrarModalEntrega = document.getElementById("btn-cerrar-modal-entrega");
-const btnMarcarEntregada = document.getElementById("btn-marcar-entregada");
+
+// Cuentas
+const btnVolverCuentas = document.getElementById("btn-volver-cuentas");
+const btnActualizarCuentas = document.getElementById("btn-actualizar-cuentas");
+const estadoCuentas = document.getElementById("estado-cuentas");
+const listaCuentas = document.getElementById("lista-cuentas");
+const modalCuenta = document.getElementById("modal-cuenta");
+const modalCuentaTipo = document.getElementById("modal-cuenta-tipo");
+const modalCuentaTitulo = document.getElementById("modal-cuenta-titulo");
+const modalCuentaDestino = document.getElementById("modal-cuenta-destino");
+const modalCuentaNotas = document.getElementById("modal-cuenta-notas");
+const modalCuentaItems = document.getElementById("modal-cuenta-items");
+const modalCuentaEstado = document.getElementById("modal-cuenta-estado");
+const modalCuentaTotal = document.getElementById("modal-cuenta-total");
+const selectMetodoPago = document.getElementById("select-metodo-pago");
+const estadoCobro = document.getElementById("estado-cobro");
+const btnCerrarModalCuenta = document.getElementById("btn-cerrar-modal-cuenta");
+const btnCobrarCuenta = document.getElementById("btn-cobrar-cuenta");
 
 const toastEl = document.getElementById("toast");
 
@@ -118,6 +144,57 @@ function mostrarToast(mensaje) {
 function formatearPrecio(precio) {
     const num = Number(precio || 0);
     return num > 0 ? `$${num.toFixed(0)}` : "Incluido";
+}
+
+function formatearMonto(precio) {
+    return `$${Number(precio || 0).toLocaleString("es-MX", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    })}`;
+}
+
+function formatearFecha(fecha) {
+    return new Intl.DateTimeFormat("es-MX", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    }).format(new Date(fecha));
+}
+
+function avisarMeseros(titulo, mensaje) {
+    if (document.visibilityState !== "visible") return;
+    if (typeof navigator.vibrate === "function") navigator.vibrate([150, 80, 150]);
+    if ("Notification" in window && Notification.permission === "granted") {
+        try {
+            new Notification(titulo, { body: mensaje });
+        } catch (error) {
+            console.error("No se pudo mostrar el aviso a meseros:", error);
+            btnActivarAvisos.textContent = "Aviso no disponible";
+        }
+    }
+}
+
+btnActivarAvisos.addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+        btnActivarAvisos.textContent = typeof navigator.vibrate === "function"
+            ? "Vibración disponible"
+            : "Avisos no disponibles";
+        return;
+    }
+
+    try {
+        const permiso = Notification.permission === "default"
+            ? await Notification.requestPermission()
+            : Notification.permission;
+        btnActivarAvisos.textContent = permiso === "granted"
+            ? "Avisos activados"
+            : "Permiso de avisos bloqueado";
+    } catch (error) {
+        console.error("Error al activar avisos de meseros:", error);
+        mostrarToast("No se pudo activar el permiso de avisos.");
+    }
+});
+if ("Notification" in window && Notification.permission === "granted") {
+    btnActivarAvisos.textContent = "Avisos activados";
 }
 
 function generarUid() {
@@ -238,6 +315,8 @@ btnSalir.addEventListener("click", () => {
     estado.credenciales = null;
     estado.carrito = [];
     estado.entregas = [];
+    estado.cuentas = [];
+    estado.entregasCargadasUnaVez = false;
     formLogin.reset();
     loginEstado.textContent = "";
     mostrarVista("login");
@@ -320,6 +399,26 @@ async function cargarEntregas() {
             mostrarToast(data?.mensaje || "No se pudieron actualizar las entregas.");
             return;
         }
+        const idsListos = new Set(
+            estado.entregas.flatMap((orden) => (
+                (orden.items || []).map((item) => `${orden.id}:${item.id}`)
+            ))
+        );
+        const nuevosPlatillos = data.entregas.flatMap((orden) => (
+            (orden.items || [])
+                .filter((item) => !idsListos.has(`${orden.id}:${item.id}`))
+                .map((item) => ({ orden, item }))
+        ));
+        if (estado.entregasCargadasUnaVez && nuevosPlatillos.length) {
+            const { orden, item } = nuevosPlatillos[0];
+            avisarMeseros(
+                nuevosPlatillos.length === 1 ? "Platillo listo" : "Platillos listos",
+                nuevosPlatillos.length === 1
+                    ? `${item.nombre} listo para ${orden.ubicacion_entrega}.`
+                    : `${nuevosPlatillos.length} platillos listos para entregar.`
+            );
+        }
+        estado.entregasCargadasUnaVez = true;
         estado.entregas = data.entregas;
         renderizarEntregas();
     } catch (error) {
@@ -384,7 +483,16 @@ function abrirModalEntrega(orden) {
         if (it.personalizaciones?.length) {
             texto += ` (${it.personalizaciones.join(", ")})`;
         }
-        li.textContent = texto;
+        const info = document.createElement("span");
+        info.textContent = texto;
+        const btnEntregarPlatillo = document.createElement("button");
+        btnEntregarPlatillo.type = "button";
+        btnEntregarPlatillo.className = "btn btn-primario btn-sm";
+        btnEntregarPlatillo.textContent = "Marcar entregado";
+        btnEntregarPlatillo.addEventListener("click", () => {
+            marcarPlatilloEntregado(orden.id, it.id, btnEntregarPlatillo);
+        });
+        li.append(info, btnEntregarPlatillo);
         modalEntregaItems.appendChild(li);
     });
 
@@ -397,33 +505,220 @@ btnCerrarModalEntrega.addEventListener("click", () => {
     estado.entregaActual = null;
 });
 
-btnMarcarEntregada.addEventListener("click", async () => {
-    if (!estado.entregaActual || !estado.credenciales) return;
-    btnMarcarEntregada.disabled = true;
+async function marcarPlatilloEntregado(ordenId, detalleId, boton) {
+    if (!estado.credenciales) return;
+    boton.disabled = true;
 
     try {
-        const { data, error } = await clienteSupabase.rpc("marcar_orden_entregada", {
-            p_orden_id: estado.entregaActual.id,
+        const { data, error } = await clienteSupabase.rpc("marcar_platillo_entregado", {
+            p_orden_id: ordenId,
+            p_detalle_orden_id: detalleId,
             p_correo: estado.credenciales.correo,
             p_clave: estado.credenciales.clave
         });
 
         if (error || !data?.ok) {
-            if (error) console.error("Error al marcar la orden como entregada:", error);
-            mostrarToast(data?.mensaje || "No se pudo marcar como entregada.");
+            if (error) console.error("Error al marcar el platillo como entregado:", error);
+            mostrarToast(data?.mensaje || "No se pudo marcar el platillo como entregado.");
             return;
         }
 
-        estado.entregas = estado.entregas.filter((o) => o.id !== estado.entregaActual.id);
-        renderizarEntregas();
-        modalEntrega.hidden = true;
-        estado.entregaActual = null;
-        mostrarToast("Orden marcada como entregada");
+        await cargarEntregas();
+        const ordenActualizada = estado.entregas.find((orden) => orden.id === ordenId);
+        if (ordenActualizada) {
+            abrirModalEntrega(ordenActualizada);
+        } else {
+            modalEntrega.hidden = true;
+            estado.entregaActual = null;
+        }
+        mostrarToast("Platillo marcado como entregado");
     } catch (error) {
-        console.error("Error inesperado al marcar la orden como entregada:", error);
-        mostrarToast("No se pudo marcar como entregada.");
+        console.error("Error inesperado al marcar el platillo como entregado:", error);
+        mostrarToast("No se pudo marcar el platillo como entregado.");
     } finally {
-        btnMarcarEntregada.disabled = false;
+        boton.disabled = false;
+    }
+}
+
+btnAbrirCuentas.addEventListener("click", async () => {
+    mostrarVista("cuentas");
+    await cargarCuentas();
+});
+btnVolverCuentas.addEventListener("click", () => mostrarVista("panel"));
+btnActualizarCuentas.addEventListener("click", cargarCuentas);
+
+async function cargarCuentas() {
+    if (!estado.asignacionId || !estado.credenciales) return;
+    estadoCuentas.textContent = "Cargando cuentas...";
+
+    try {
+        const { data, error } = await clienteSupabase.rpc("listar_cuentas_mesero", {
+            p_asignacion_id: estado.asignacionId,
+            p_correo: estado.credenciales.correo,
+            p_clave: estado.credenciales.clave
+        });
+
+        if (error || !data?.ok || !Array.isArray(data.cuentas)) {
+            if (error) console.error("Error al cargar las cuentas:", error);
+            estadoCuentas.textContent = data?.mensaje || "No se pudieron cargar las cuentas.";
+            return;
+        }
+
+        estado.cuentas = data.cuentas;
+        estadoCuentas.textContent = estado.cuentas.length
+            ? ""
+            : "Todavía no hay cuentas en esta jornada.";
+        renderizarCuentas();
+    } catch (error) {
+        console.error("Error inesperado al cargar las cuentas:", error);
+        estadoCuentas.textContent = "No se pudieron cargar las cuentas. Revisa tu conexión.";
+    }
+}
+
+function renderizarCuentas() {
+    listaCuentas.innerHTML = "";
+    estado.cuentas.forEach((cuenta) => {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "cuenta-item";
+
+        const encabezado = document.createElement("div");
+        encabezado.className = "cuenta-item-encabezado";
+        const informacion = document.createElement("div");
+        const pagador = document.createElement("strong");
+        pagador.textContent = cuenta.pagador;
+        const detalle = document.createElement("span");
+        const tipoCuenta = cuenta.tipo_orden === "conjunta"
+            ? cuenta.cuentas_separadas ? "Conjunta · cuenta separada" : "Conjunta"
+            : "Individual";
+        detalle.textContent = `${tipoCuenta} · ${cuenta.ubicacion_entrega}`;
+        informacion.append(pagador, detalle);
+
+        const estado = document.createElement("span");
+        estado.className = `cuenta-estado ${cuenta.estado}`;
+        estado.textContent = cuenta.estado === "pagada"
+            ? "Pagada"
+            : cuenta.estado === "por_verificar"
+                ? "Sin registro previo"
+                : "Pendiente";
+        encabezado.append(informacion, estado);
+
+        const pie = document.createElement("div");
+        pie.className = "cuenta-item-pie";
+        const total = document.createElement("strong");
+        total.textContent = formatearMonto(cuenta.total);
+        const botones = document.createElement("div");
+        botones.className = "cuenta-item-acciones";
+        const btnVer = document.createElement("button");
+        btnVer.type = "button";
+        btnVer.className = "btn btn-secundario btn-sm";
+        btnVer.textContent = "Ver estado";
+        btnVer.addEventListener("click", () => abrirModalCuenta(cuenta));
+        botones.appendChild(btnVer);
+
+        if (cuenta.estado === "pendiente") {
+            const btnCobrar = document.createElement("button");
+            btnCobrar.type = "button";
+            btnCobrar.className = "btn btn-primario btn-sm";
+            btnCobrar.textContent = "Cobrar";
+            btnCobrar.addEventListener("click", () => abrirModalCuenta(cuenta));
+            botones.appendChild(btnCobrar);
+        }
+
+        pie.append(total, botones);
+        tarjeta.append(encabezado, pie);
+        listaCuentas.appendChild(tarjeta);
+    });
+}
+
+function abrirModalCuenta(cuenta) {
+    estado.cuentaActual = cuenta;
+    modalCuentaTipo.textContent = cuenta.tipo_orden === "conjunta"
+        ? cuenta.cuentas_separadas
+            ? "Cuenta separada de orden conjunta"
+            : "Cuenta de orden conjunta"
+        : "Cuenta individual";
+    modalCuentaTitulo.textContent = cuenta.pagador;
+    modalCuentaDestino.textContent = `Representante / ubicación: ${cuenta.ubicacion_entrega}`;
+    modalCuentaNotas.textContent = cuenta.notas ? `Notas de la orden: ${cuenta.notas}` : "";
+    modalCuentaItems.innerHTML = "";
+
+    (cuenta.items || []).forEach((item) => {
+        const li = document.createElement("li");
+        const nombre = document.createElement("span");
+        nombre.textContent = `${item.cantidad}x ${item.nombre}`;
+        const importe = document.createElement("span");
+        importe.textContent = formatearMonto(
+            Number(item.precio_unitario) * Number(item.cantidad)
+        );
+        li.append(nombre, importe);
+        if (item.personalizaciones?.length) {
+            const personalizaciones = document.createElement("small");
+            personalizaciones.className = "cuenta-personalizaciones";
+            personalizaciones.textContent = `Personalización: ${item.personalizaciones.join(", ")}`;
+            li.appendChild(personalizaciones);
+        }
+        modalCuentaItems.appendChild(li);
+    });
+
+    modalCuentaTotal.textContent = `Total: ${formatearMonto(cuenta.total)}`;
+    if (cuenta.estado === "pagada") {
+        modalCuentaEstado.textContent = `Pagada ${formatearFecha(cuenta.cobrado_en)} · Método: ${cuenta.metodo_pago}`;
+    } else if (cuenta.estado === "por_verificar") {
+        modalCuentaEstado.textContent = "Cuenta histórica: no existe registro de cobro previo.";
+    } else {
+        modalCuentaEstado.textContent = `Pendiente · Orden creada ${formatearFecha(cuenta.creado_en)}`;
+    }
+    estadoCobro.textContent = "";
+    selectMetodoPago.disabled = cuenta.estado !== "pendiente";
+    btnCobrarCuenta.hidden = cuenta.estado !== "pendiente";
+    modalCuenta.hidden = false;
+}
+
+btnCerrarModalCuenta.addEventListener("click", () => {
+    modalCuenta.hidden = true;
+    estado.cuentaActual = null;
+});
+
+btnCobrarCuenta.addEventListener("click", async () => {
+    if (!estado.cuentaActual || !estado.credenciales) return;
+    btnCobrarCuenta.disabled = true;
+    estadoCobro.textContent = "";
+
+    try {
+        const { data, error } = await clienteSupabase.rpc("cobrar_cuenta_mesero", {
+            p_cuenta_id: estado.cuentaActual.id,
+            p_metodo_pago: selectMetodoPago.value,
+            p_correo: estado.credenciales.correo,
+            p_clave: estado.credenciales.clave
+        });
+
+        if (error || !data?.ok) {
+            if (error) console.error("Error al cobrar la cuenta:", error);
+            estadoCobro.textContent = data?.mensaje || "No se pudo registrar el cobro.";
+            return;
+        }
+
+        const cuentaCobrada = {
+            ...estado.cuentaActual,
+            estado: "pagada",
+            metodo_pago: data.metodo_pago,
+            cobrado_en: data.cobrado_en
+        };
+        estado.cuentas = estado.cuentas.map((cuenta) => (
+            cuenta.id === cuentaCobrada.id ? cuentaCobrada : cuenta
+        ));
+        renderizarCuentas();
+        abrirModalCuenta(cuentaCobrada);
+        await cargarCuentas();
+        abrirModalCuenta(
+            estado.cuentas.find((cuenta) => cuenta.id === cuentaCobrada.id) || cuentaCobrada
+        );
+        mostrarToast("Cobro registrado");
+    } catch (error) {
+        console.error("Error inesperado al cobrar la cuenta:", error);
+        estadoCobro.textContent = "No se pudo registrar el cobro. Inténtalo de nuevo.";
+    } finally {
+        btnCobrarCuenta.disabled = false;
     }
 });
 
@@ -432,7 +727,10 @@ btnMarcarEntregada.addEventListener("click", async () => {
 // ============================================================================
 function iniciarNuevaOrden(tipo) {
     estado.tipoOrden = tipo;
+    estado.cuentasSeparadas = false;
     estado.carrito = [];
+    checkboxCuentasSeparadas.checked = false;
+    controlCuentasSeparadas.hidden = tipo !== "conjunta";
     const textoTipo = tipo === "conjunta" ? "Orden conjunta" : "Orden individual";
     etiquetaTipoOrden.textContent = textoTipo;
     badgeTipoPreparar.textContent = tipo === "conjunta" ? "Conjunta" : "Individual";
@@ -459,7 +757,8 @@ function agregarAlCarrito(producto) {
     estado.carrito.push({
         uid: generarUid(),
         producto,
-        personalizacion: ""
+        personalizacion: "",
+        pagador: ""
     });
     renderizarSeleccion();
 }
@@ -580,6 +879,10 @@ btnProcederSeleccion.addEventListener("click", () => {
     renderizarPreparar();
     mostrarVista("preparar");
 });
+checkboxCuentasSeparadas.addEventListener("change", () => {
+    estado.cuentasSeparadas = checkboxCuentasSeparadas.checked;
+    renderizarPreparar();
+});
 
 // ============================================================================
 // Flujo de nueva orden: Orden a preparar (1 por 1) y personalización
@@ -635,6 +938,23 @@ function renderizarPreparar() {
         btnPers.addEventListener("click", () => abrirPersonalizacion(item.uid));
 
         row.append(izquierda, btnPers);
+        if (estado.tipoOrden === "conjunta" && estado.cuentasSeparadas) {
+            const campoPagador = document.createElement("label");
+            campoPagador.className = "campo campo-pagador";
+            const tituloPagador = document.createElement("span");
+            tituloPagador.textContent = "¿Quién paga esta unidad?";
+            const inputPagador = document.createElement("input");
+            inputPagador.type = "text";
+            inputPagador.maxLength = 200;
+            inputPagador.placeholder = "Nombre de quien paga";
+            inputPagador.value = item.pagador;
+            inputPagador.required = true;
+            inputPagador.addEventListener("input", () => {
+                item.pagador = inputPagador.value;
+            });
+            campoPagador.append(tituloPagador, inputPagador);
+            row.appendChild(campoPagador);
+        }
         listaPreparar.appendChild(row);
     });
 }
@@ -675,6 +995,17 @@ btnConfirmarOrden.addEventListener("click", async () => {
         return;
     }
 
+    if (estado.tipoOrden === "conjunta" && estado.cuentasSeparadas) {
+        const articuloSinPagador = estado.carrito.find(
+            (item) => !item.pagador.trim()
+        );
+        if (articuloSinPagador) {
+            estadoOrden.textContent = "Indica quién pagará cada unidad de la orden conjunta.";
+            listaPreparar.querySelector(".campo-pagador input")?.focus();
+            return;
+        }
+    }
+
     if (!estado.asignacionId) {
         estadoOrden.textContent = "Este equipo aún no tiene una asignación de jornada activa.";
         return;
@@ -686,12 +1017,15 @@ btnConfirmarOrden.addEventListener("click", async () => {
     const itemsPayload = estado.carrito.map((item) => ({
         producto_id: item.producto.id,
         cantidad: 1,
-        personalizacion: item.personalizacion || null
+        personalizacion: item.personalizacion || null,
+        pagador: estado.cuentasSeparadas ? item.pagador.trim() : null
     }));
 
     try {
-        const { data, error } = await clienteSupabase.rpc("crear_orden_mesero", {
+        const { data, error } = await clienteSupabase.rpc("crear_orden_mesero_con_cuentas", {
             p_asignacion_id: estado.asignacionId,
+            p_tipo_orden: estado.tipoOrden,
+            p_cuentas_separadas: estado.cuentasSeparadas,
             p_ubicacion_entrega: destino,
             p_notas: inputNotasGenerales.value.trim() || null,
             p_items: itemsPayload,

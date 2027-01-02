@@ -1,9 +1,11 @@
 let todasLasOrdenes = [];
 let ordenSeleccionada = null;
-let idOrdenAEntregar = null;
 let timerActualizacionCocina = null;
+let ordenesCargadasUnaVez = false;
+let actualizandoPlatillo = false;
 
 const inputBuscador = document.getElementById("input-buscador");
+const btnActivarAvisos = document.getElementById("btn-activar-avisos");
 const mensajeSinOrdenes = document.getElementById("mensaje-sin-ordenes");
 const estadoOrdenes = document.getElementById("estado-ordenes");
 const listaPorPreparar = document.getElementById("lista-por-preparar");
@@ -16,12 +18,6 @@ const listaPlatillosDetalle = document.getElementById("lista-platillos-detalle")
 const estadoDetalleOrden = document.getElementById("estado-detalle-orden");
 const btnAccionOrden = document.getElementById("btn-accion-orden");
 const btnVolver = document.getElementById("btn-volver");
-
-const modalConfirmar = document.getElementById("modal-confirmar");
-const modalTexto = document.getElementById("modal-texto");
-const modalError = document.getElementById("modal-error");
-const btnConfirmarNo = document.getElementById("btn-confirmar-no");
-const btnConfirmarSi = document.getElementById("btn-confirmar-si");
 
 function obtenerUrlImagen(ruta) {
   if (!ruta) return "";
@@ -39,6 +35,43 @@ function crearElemento(tag, className, texto) {
 function mostrarErrorOrdenes(mensaje) {
   estadoOrdenes.textContent = mensaje;
   estadoOrdenes.classList.remove("oculto");
+}
+
+function avisarCocina(titulo, mensaje) {
+  if (document.visibilityState !== "visible") return;
+  if (typeof navigator.vibrate === "function") navigator.vibrate([150, 80, 150]);
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(titulo, { body: mensaje });
+    } catch (error) {
+      console.error("No se pudo mostrar el aviso de cocina:", error);
+      btnActivarAvisos.textContent = "Aviso no disponible";
+    }
+  }
+}
+
+btnActivarAvisos.addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    btnActivarAvisos.textContent = typeof navigator.vibrate === "function"
+      ? "Vibración disponible"
+      : "Avisos no disponibles";
+    return;
+  }
+
+  try {
+    const permiso = Notification.permission === "default"
+      ? await Notification.requestPermission()
+      : Notification.permission;
+    btnActivarAvisos.textContent = permiso === "granted"
+      ? "Avisos activados"
+      : "Permiso de avisos bloqueado";
+  } catch (error) {
+    console.error("Error al activar avisos de cocina:", error);
+    mostrarErrorOrdenes("No se pudo activar el permiso de avisos.");
+  }
+});
+if ("Notification" in window && Notification.permission === "granted") {
+  btnActivarAvisos.textContent = "Avisos activados";
 }
 
 async function cargarOrdenes() {
@@ -65,8 +98,35 @@ async function cargarOrdenes() {
 
     estadoOrdenes.textContent = "";
     estadoOrdenes.classList.add("oculto");
+    if (ordenesCargadasUnaVez) {
+      const idsConocidos = new Set(todasLasOrdenes.map((orden) => String(orden.id)));
+      const nuevas = data.ordenes.filter((orden) => (
+        orden.estado === "pendiente" && !idsConocidos.has(String(orden.id))
+      ));
+      if (nuevas.length) {
+        avisarCocina(
+          "Nueva orden",
+          nuevas.length === 1
+            ? `Nueva orden para ${nuevas[0].nombre || "cocina"}.`
+            : `Hay ${nuevas.length} órdenes nuevas para cocina.`
+        );
+      }
+    }
+    ordenesCargadasUnaVez = true;
     todasLasOrdenes = data.ordenes;
     renderizarListas();
+    if (ordenSeleccionada && !vistaDetalle.classList.contains("oculto") && !actualizandoPlatillo) {
+      const ordenActualizada = todasLasOrdenes.find(
+        (orden) => String(orden.id) === String(ordenSeleccionada.id)
+      );
+      if (ordenActualizada) {
+        abrirDetalle(ordenActualizada.id);
+      } else {
+        vistaDetalle.classList.add("oculto");
+        vistaPrincipal.classList.remove("oculto");
+        ordenSeleccionada = null;
+      }
+    }
   } catch (error) {
     console.error("Error inesperado cargando órdenes de cocina:", error);
     mostrarErrorOrdenes("No se pudieron cargar las órdenes. Revisa tu conexión.");
@@ -126,7 +186,11 @@ function renderizarListas() {
 
     const informacion = crearElemento("div");
     const resumen = Array.isArray(orden.platillos)
-      ? orden.platillos.map((platillo) => platillo.nombre).filter(Boolean).join(", ")
+      ? orden.platillos
+        .filter((platillo) => platillo.estado_preparacion !== "entregada")
+        .map((platillo) => platillo.nombre)
+        .filter(Boolean)
+        .join(", ")
       : "";
     informacion.append(
       crearElemento("strong", "", orden.nombre || "Orden"),
@@ -137,20 +201,6 @@ function renderizarListas() {
     acciones.append(
       crearBotonOrden("Ver detalle", "btn-secundario", () => abrirDetalle(orden.id))
     );
-    if (orden.estado === "recibida_por_cocina") {
-      acciones.append(crearBotonOrden(
-        "Iniciar preparación",
-        "btn-primario",
-        () => actualizarEstadoOrden(orden.id, "en_preparacion")
-      ));
-    } else {
-      acciones.append(crearBotonOrden(
-        "Marcar lista",
-        "btn-primario",
-        () => pedirConfirmacionEntrega(orden.id)
-      ));
-    }
-
     tarjeta.append(imagen, informacion, acciones);
     listaEnPreparacion.append(tarjeta);
   });
@@ -160,6 +210,13 @@ function abrirDetalle(id) {
   ordenSeleccionada = todasLasOrdenes.find((orden) => String(orden.id) === String(id));
   if (!ordenSeleccionada) return;
 
+  renderizarDetalleOrden();
+  vistaPrincipal.classList.add("oculto");
+  vistaDetalle.classList.remove("oculto");
+}
+
+function renderizarDetalleOrden() {
+  if (!ordenSeleccionada) return;
   detalleTitulo.textContent = ordenSeleccionada.nombre || "Orden";
   detalleNotaGeneral.textContent = ordenSeleccionada.personalizacion_general
     ? `Nota general: ${ordenSeleccionada.personalizacion_general}`
@@ -193,43 +250,112 @@ function abrirDetalle(id) {
     (platillo.personalizaciones || []).forEach((personalizacion) => {
       informacion.append(crearElemento("p", "", `Personalización: ${personalizacion}`));
     });
-    tarjeta.append(imagen, informacion);
+
+    const acciones = crearElemento("div", "platillo-acciones");
+    const estadoPlatillo = platillo.estado_preparacion || "pendiente";
+    const estadoEtiqueta = {
+      pendiente: "Pendiente",
+      en_preparacion: "En preparación",
+      lista_para_entregar: "Listo para entregar",
+      entregada: "Entregado"
+    }[estadoPlatillo] || "Pendiente";
+    acciones.append(crearElemento("span", "estado-platillo", estadoEtiqueta));
+
+    if (
+      ordenSeleccionada.estado !== "pendiente"
+      && estadoPlatillo === "pendiente"
+    ) {
+      let botonIniciar;
+      botonIniciar = crearBotonOrden(
+        "Iniciar preparación",
+        "btn-secundario",
+        () => {
+          botonIniciar.disabled = true;
+          actualizarEstadoPlatillo(
+            ordenSeleccionada.id,
+            platillo.id,
+            "en_preparacion"
+          ).finally(() => {
+            botonIniciar.disabled = false;
+          });
+        }
+      );
+      acciones.append(botonIniciar);
+    } else if (estadoPlatillo === "en_preparacion") {
+      let botonLista;
+      botonLista = crearBotonOrden(
+        "Marcar lista",
+        "btn-primario",
+        () => {
+          botonLista.disabled = true;
+          actualizarEstadoPlatillo(
+            ordenSeleccionada.id,
+            platillo.id,
+            "lista_para_entregar"
+          ).finally(() => {
+            botonLista.disabled = false;
+          });
+        }
+      );
+      acciones.append(botonLista);
+    }
+
+    tarjeta.append(imagen, informacion, acciones);
     listaPlatillosDetalle.append(tarjeta);
   });
 
   estadoDetalleOrden.textContent = "";
-  btnAccionOrden.hidden = false;
+  btnAccionOrden.hidden = true;
   if (ordenSeleccionada.estado === "pendiente") {
+    btnAccionOrden.hidden = false;
     btnAccionOrden.textContent = "Recibir orden";
     btnAccionOrden.onclick = () => actualizarEstadoOrden(
       ordenSeleccionada.id,
       "recibida_por_cocina"
     );
-  } else if (ordenSeleccionada.estado === "recibida_por_cocina") {
-    btnAccionOrden.textContent = "Iniciar preparación";
-    btnAccionOrden.onclick = () => actualizarEstadoOrden(
-      ordenSeleccionada.id,
-      "en_preparacion"
-    );
-  } else if (ordenSeleccionada.estado === "en_preparacion") {
-    btnAccionOrden.textContent = "Marcar lista para entregar";
-    btnAccionOrden.onclick = () => pedirConfirmacionEntrega(ordenSeleccionada.id);
-  } else {
-    btnAccionOrden.hidden = true;
   }
+}
 
-  vistaPrincipal.classList.add("oculto");
-  vistaDetalle.classList.remove("oculto");
+async function actualizarEstadoPlatillo(ordenId, detalleId, estado) {
+  const sesion = window.jirehCocinaSesion;
+  if (!sesion) return;
+  estadoDetalleOrden.textContent = "";
+  estadoDetalleOrden.classList.add("oculto");
+  actualizandoPlatillo = true;
+
+  try {
+    const { data, error } = await db.rpc("actualizar_estado_platillo_cocina", {
+      p_orden_id: ordenId,
+      p_detalle_orden_id: detalleId,
+      p_correo: sesion.correo,
+      p_clave: sesion.clave,
+      p_estado: estado
+    });
+
+    if (error || !data?.ok) {
+      if (error) console.error("Error al actualizar el platillo de cocina:", error);
+      estadoDetalleOrden.textContent = data?.mensaje || "No se pudo actualizar el platillo.";
+      estadoDetalleOrden.classList.remove("oculto");
+      return;
+    }
+
+    actualizandoPlatillo = false;
+    await cargarOrdenes();
+  } catch (error) {
+    console.error("Error inesperado al actualizar el platillo de cocina:", error);
+    estadoDetalleOrden.textContent = "No se pudo conectar con el servicio. Inténtalo de nuevo.";
+    estadoDetalleOrden.classList.remove("oculto");
+  } finally {
+    actualizandoPlatillo = false;
+  }
 }
 
 async function actualizarEstadoOrden(id, nuevoEstado) {
   const sesion = window.jirehCocinaSesion;
   if (!sesion) return false;
-  const estadoError = !modalConfirmar.classList.contains("oculto")
-    ? modalError
-    : vistaDetalle.classList.contains("oculto")
-      ? estadoOrdenes
-      : estadoDetalleOrden;
+  const estadoError = vistaDetalle.classList.contains("oculto")
+    ? estadoOrdenes
+    : estadoDetalleOrden;
   estadoError.textContent = "";
   estadoError.classList.add("oculto");
   btnAccionOrden.disabled = true;
@@ -262,35 +388,6 @@ async function actualizarEstadoOrden(id, nuevoEstado) {
     btnAccionOrden.disabled = false;
   }
 }
-
-function pedirConfirmacionEntrega(id) {
-  idOrdenAEntregar = id;
-  modalError.textContent = "";
-  modalTexto.textContent = "¿Confirmas que esta orden está lista para entregar?";
-  btnConfirmarSi.textContent = "Sí, marcar lista";
-  modalConfirmar.classList.remove("oculto");
-}
-
-btnConfirmarNo.addEventListener("click", () => {
-  idOrdenAEntregar = null;
-  modalConfirmar.classList.add("oculto");
-});
-
-btnConfirmarSi.addEventListener("click", async () => {
-  if (!idOrdenAEntregar) return;
-  const id = idOrdenAEntregar;
-  btnConfirmarSi.disabled = true;
-
-  try {
-    const resultado = await actualizarEstadoOrden(id, "lista_para_entregar");
-    if (resultado) {
-      modalConfirmar.classList.add("oculto");
-      idOrdenAEntregar = null;
-    }
-  } finally {
-    btnConfirmarSi.disabled = false;
-  }
-});
 
 function iniciarActualizacionCocina() {
   detenerActualizacionCocina();

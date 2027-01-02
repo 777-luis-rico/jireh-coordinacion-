@@ -348,9 +348,11 @@
     top: 50%;
     right: 10px;
     display: inline-flex;
+    width: 32px;
+    height: 32px;
     align-items: center;
     justify-content: center;
-    padding: 5px;
+    padding: 0;
     border: 0;
     border-radius: 6px;
     background: transparent;
@@ -358,6 +360,10 @@
     cursor: pointer;
     transform: translateY(-50%);
     transition: color 150ms ease, background 150ms ease;
+}
+
+.btn-ver-password svg[hidden] {
+    display: none !important;
 }
 
 .btn-ver-password:hover {

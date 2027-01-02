@@ -20,6 +20,7 @@ export const DOM = {
         equipos: document.getElementById("equipos"),
         productos: document.getElementById("platillos"),
         menus: document.getElementById("menus"),
+        registros: document.getElementById("registros"),
         perfil: document.getElementById("perfil")
     },
 
@@ -130,5 +131,15 @@ export const DOM = {
         imagenAvatar: document.getElementById("imagen-avatar-perfil"),
         correo: document.getElementById("correo-perfil"),
         correoVista: document.getElementById("correo-vista-perfil")
+    },
+
+    registros: {
+        estado: document.getElementById("estado-registros"),
+        botonActualizar: document.getElementById("boton-actualizar-registros"),
+        totalVendido: document.getElementById("total-vendido-registros"),
+        totalCobrado: document.getElementById("total-cobrado-registros"),
+        totalPendiente: document.getElementById("total-pendiente-registros"),
+        totalVerificar: document.getElementById("total-verificar-registros"),
+        lista: document.getElementById("lista-registros")
     }
 };

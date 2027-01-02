@@ -1,0 +1,131 @@
+.resumen-registros {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.tarjeta-resumen-registros,
+.tarjeta-registro {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.tarjeta-resumen-registros {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+}
+
+.tarjeta-resumen-registros span,
+.detalle-registro,
+.pie-registro span {
+    color: var(--texto-secundario);
+}
+
+.tarjeta-resumen-registros strong {
+    font-size: 1.25rem;
+}
+
+.lista-registros {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.tarjeta-registro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+}
+
+.cabecera-registro,
+.pie-registro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.cabecera-registro h2,
+.cabecera-registro p,
+.detalle-registro {
+    margin: 0;
+}
+
+.cabecera-registro h2 {
+    font-size: 1.08rem;
+}
+
+.cabecera-registro p,
+.detalle-registro,
+.pie-registro span {
+    font-size: 0.88rem;
+}
+
+.estado-registro {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.estado-registro.pagada {
+    color: #176b43;
+    background: #e4f4eb;
+}
+
+.estado-registro.pendiente {
+    color: #916017;
+    background: #fbf1d9;
+}
+
+.estado-registro.por_verificar {
+    color: #5d536e;
+    background: #eee9f5;
+}
+
+.articulos-registro {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.pie-registro > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.total-registro {
+    font-size: 1.1rem;
+    white-space: nowrap;
+}
+
+.estado-registros {
+    min-height: 20px;
+    color: var(--texto-suave);
+}
+
+@media (max-width: 720px) {
+    .resumen-registros {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .tarjeta-resumen-registros {
+        padding: 14px;
+    }
+
+    .cabecera-registro,
+    .pie-registro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

@@ -65,6 +65,10 @@
                     <span class="icono-nav" aria-hidden="true">◫</span>
                     Menú
                 </a>
+                <a class="enlace-nav" href="#registros">
+                    <span class="icono-nav" aria-hidden="true">$</span>
+                    Registros
+                </a>
             </nav>
 
             <div class="pie-lateral">
@@ -490,6 +494,43 @@
                             </div>
                         </form>
                     </div>
+                </div>
+            </section>
+
+            <section class="contenido-principal" id="registros"
+                aria-labelledby="titulo-registros" hidden>
+                <div class="seccion-panel">
+                    <div class="encabezado-seccion">
+                        <div>
+                            <h1 id="titulo-registros">Registros de ventas y cobros</h1>
+                            <p>Consulta lo vendido, las cuentas pendientes y cuándo se registró cada cobro.</p>
+                        </div>
+                        <button class="boton boton-secundario" id="boton-actualizar-registros" type="button">
+                            Actualizar
+                        </button>
+                    </div>
+                    <p class="estado-registros" id="estado-registros" role="status" aria-live="polite">
+                        Selecciona Registros para cargar las ventas.
+                    </p>
+                    <div class="resumen-registros" aria-label="Totales de ventas">
+                        <article class="tarjeta-resumen-registros">
+                            <span>Total vendido</span>
+                            <strong id="total-vendido-registros">$0.00</strong>
+                        </article>
+                        <article class="tarjeta-resumen-registros">
+                            <span>Total cobrado</span>
+                            <strong id="total-cobrado-registros">$0.00</strong>
+                        </article>
+                        <article class="tarjeta-resumen-registros">
+                            <span>Pendiente de cobro</span>
+                            <strong id="total-pendiente-registros">$0.00</strong>
+                        </article>
+                        <article class="tarjeta-resumen-registros">
+                            <span>Histórico por verificar</span>
+                            <strong id="total-verificar-registros">$0.00</strong>
+                        </article>
+                    </div>
+                    <div class="lista-registros" id="lista-registros"></div>
                 </div>
             </section>
 

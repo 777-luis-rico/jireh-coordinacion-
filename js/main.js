@@ -6,6 +6,7 @@ import { cargarPerfilCoordinador, inicializarPerfil } from "./modulos/perfil.js"
 import { inicializarProductos } from "./modulos/productos.js";
 import { cargarMenus, inicializarMenus } from "./modulos/menus.js";
 import { cargarEquipos, inicializarEquipos } from "./modulos/equipos.js";
+import { inicializarRegistros } from "./modulos/registros.js";
 import {
     cargarEventos,
     cargarOpcionesAsignacion,
@@ -41,6 +42,7 @@ async function prepararPanel(usuario) {
         alActualizarEventos: cargarEventos
     });
     inicializarEventos();
+    inicializarRegistros();
 
     await cargarPerfilCoordinador(usuario);
     cargarDatosIniciales();

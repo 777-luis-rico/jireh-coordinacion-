@@ -64,6 +64,9 @@
             </div>
             <div class="topbar-der">
                 <span id="info-usuario" class="usuario-nombre"></span>
+                <button type="button" id="btn-activar-avisos" class="btn btn-secundario btn-sm">
+                    Activar avisos
+                </button>
                 <button type="button" id="btn-salir" class="btn btn-fantasma btn-sm">Salir</button>
             </div>
         </header>
@@ -106,12 +109,34 @@
                         <p class="vacio-texto">No hay órdenes listas por entregar.</p>
                     </div>
                 </div>
+                <button type="button" id="btn-abrir-cuentas" class="btn btn-secundario btn-grande">
+                    Cuentas
+                </button>
             </aside>
         </main>
     </section>
 
     <!-- ================================================================
-         PANTALLA 3: Selección de orden (Platillos y Productos)
+         PANTALLA 3: Cuentas de la jornada
+         ================================================================ -->
+    <section id="vista-cuentas" class="vista">
+        <header class="topbar">
+            <button type="button" id="btn-volver-cuentas" class="btn btn-fantasma">
+                ← Regresar
+            </button>
+            <h2 class="titulo-vista">Cuentas</h2>
+            <button type="button" id="btn-actualizar-cuentas" class="btn btn-secundario btn-sm">
+                Actualizar
+            </button>
+        </header>
+        <main class="cuentas-contenedor">
+            <p id="estado-cuentas" class="mensaje-estado" role="status" aria-live="polite"></p>
+            <div id="lista-cuentas" class="lista-cuentas"></div>
+        </main>
+    </section>
+
+    <!-- ================================================================
+         PANTALLA 4: Selección de orden (Platillos y Productos)
          ================================================================ -->
     <section id="vista-seleccion" class="vista">
         <header class="topbar-seleccion">
@@ -142,7 +167,7 @@
     </section>
 
     <!-- ================================================================
-         PANTALLA 4: Orden a preparar (Personalización por ítem)
+         PANTALLA 5: Orden a preparar (Personalización por ítem)
          ================================================================ -->
     <section id="vista-preparar" class="vista">
         <header class="topbar">
@@ -158,6 +183,11 @@
                 <label id="label-destino" for="input-destino">Nombre de la persona / Camarote</label>
                 <input type="text" id="input-destino" placeholder="Ej. José Antonio — Camarote 4" required>
             </div>
+
+            <label id="control-cuentas-separadas" class="control-cuentas-separadas" hidden>
+                <input id="checkbox-cuentas-separadas" type="checkbox">
+                <span>Separar cuentas y asignar quién paga cada unidad</span>
+            </label>
 
             <div id="lista-preparar" class="lista-preparar"></div>
 
@@ -177,7 +207,7 @@
     </section>
 
     <!-- ================================================================
-         PANTALLA 5: Personalización de platillo / producto
+         PANTALLA 6: Personalización de platillo / producto
          ================================================================ -->
     <section id="vista-personalizar" class="vista">
         <header class="topbar">
@@ -224,8 +254,38 @@
             </div>
             <ul id="modal-entrega-items" class="modal-lista-items"></ul>
             <p id="modal-entrega-notas" class="modal-notas"></p>
-            <button type="button" id="btn-marcar-entregada" class="btn btn-primario btn-grande btn-bloque">
-                Marcar como entregada
+        </div>
+    </div>
+
+    <!-- Modal: Estado y cobro de cuenta -->
+    <div id="modal-cuenta" class="modal-fondo" hidden>
+        <div class="modal-card">
+            <div class="modal-cabecera">
+                <div>
+                    <span id="modal-cuenta-tipo" class="etiqueta-sec">Cuenta individual</span>
+                    <h3 id="modal-cuenta-titulo">Cuenta</h3>
+                </div>
+                <button type="button" id="btn-cerrar-modal-cuenta" class="btn btn-fantasma btn-sm">
+                    Cerrar
+                </button>
+            </div>
+            <p id="modal-cuenta-destino" class="modal-notas"></p>
+            <p id="modal-cuenta-notas" class="modal-notas"></p>
+            <ul id="modal-cuenta-items" class="modal-lista-items"></ul>
+            <p id="modal-cuenta-estado" class="modal-notas"></p>
+            <p id="modal-cuenta-total" class="cuenta-total"></p>
+            <label class="campo" for="select-metodo-pago">
+                <span>Método de pago</span>
+                <select id="select-metodo-pago">
+                    <option value="efectivo">Efectivo</option>
+                    <option value="tarjeta">Tarjeta</option>
+                    <option value="transferencia">Transferencia</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </label>
+            <p id="estado-cobro" class="mensaje-estado" role="status" aria-live="polite"></p>
+            <button type="button" id="btn-cobrar-cuenta" class="btn btn-primario btn-grande btn-bloque">
+                Cobrar cuenta
             </button>
         </div>
     </div>

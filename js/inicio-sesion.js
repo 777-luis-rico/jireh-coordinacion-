@@ -3,6 +3,8 @@ import { clienteSupabase } from "./configuracion/supabase.js";
 const formularioInicioSesion = document.getElementById("formulario-inicio-sesion");
 const campoCorreo = document.getElementById("correo");
 const campoContrasena = document.getElementById("contrasena");
+const tituloAcceso = document.getElementById("titulo-acceso");
+const descripcionAcceso = document.getElementById("descripcion-acceso");
 const botonIniciarSesion = document.getElementById("boton-iniciar-sesion");
 const mensajeAcceso = document.getElementById("mensaje-acceso");
 
@@ -40,6 +42,38 @@ function mostrarVistaAcceso(vista) {
     formularioInicioSesion.hidden = vista !== "login";
     if (formularioRecuperar) formularioRecuperar.hidden = vista !== "recuperar";
     if (formularioNuevaContrasena) formularioNuevaContrasena.hidden = vista !== "nueva";
+
+    const textos = {
+        login: {
+            titulo: "Iniciar sesión",
+            descripcion: "Ingresa con el correo de coordinador autorizado por tu empresa."
+        },
+        recuperar: {
+            titulo: "Recuperar contraseña",
+            descripcion: "Te enviaremos un enlace seguro al correo de tu cuenta."
+        },
+        nueva: {
+            titulo: "Crear nueva contraseña",
+            descripcion: "Elige una contraseña nueva y confírmala para recuperar tu acceso."
+        }
+    };
+    tituloAcceso.textContent = textos[vista].titulo;
+    descripcionAcceso.textContent = textos[vista].descripcion;
+}
+
+const parametrosBusqueda = new URLSearchParams(window.location.search);
+const parametrosFragmento = new URLSearchParams(window.location.hash.slice(1));
+const enlaceRecuperacionInvalido = [parametrosBusqueda, parametrosFragmento].some(
+    (parametros) => parametros.has("error") || parametros.has("error_description")
+);
+
+if (enlaceRecuperacionInvalido) {
+    mostrarVistaAcceso("recuperar");
+    mostrarMensaje(
+        mensajeRecuperar,
+        "El enlace de recuperación expiró o ya no es válido. Solicita uno nuevo."
+    );
+    window.history.replaceState(null, "", window.location.pathname);
 }
 
 const motivoAcceso = new URLSearchParams(window.location.search).get("acceso");
@@ -159,6 +193,7 @@ campoCorreoRecuperar?.addEventListener("input", () => {
 // 4. Detectar cuando el usuario entra desde el enlace del correo
 clienteSupabase.auth.onAuthStateChange((evento) => {
     if (evento === "PASSWORD_RECOVERY") {
+        window.history.replaceState(null, "", window.location.pathname);
         mostrarVistaAcceso("nueva");
     }
 });
@@ -240,8 +275,8 @@ document.querySelectorAll(".btn-ver-password").forEach((boton) => {
         const ojoAbierto = boton.querySelector(".icono-ojo-abierto");
         const ojoCerrado = boton.querySelector(".icono-ojo-cerrado");
         if (ojoAbierto && ojoCerrado) {
-            ojoAbierto.hidden = !mostrando;
-            ojoCerrado.hidden = mostrando;
+            ojoAbierto.toggleAttribute("hidden", mostrando);
+            ojoCerrado.toggleAttribute("hidden", !mostrando);
         }
     });
 });

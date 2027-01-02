@@ -14,20 +14,41 @@
 
   <!-- ================= LOGIN ================= -->
   <section id="vista-login" class="pantalla">
-    <div class="login-card">
-      <h1>JIREH Dinner</h1>
-      <p class="subtitulo">Área de cocina y preparación de órdenes</p>
+    <div class="login-contenedor">
+      <header class="login-marca">
+        <svg class="login-icono" viewBox="0 0 48 40" fill="none" aria-hidden="true">
+          <path d="M5 34h38M10 31a14 14 0 0 1 28 0" />
+          <path d="M24 17V9" />
+          <circle cx="24" cy="6" r="3" />
+        </svg>
+        <h1>JIREH <span>Dinner</span></h1>
+        <p class="subtitulo">Área de cocina y preparación de órdenes</p>
+      </header>
 
-      <form id="form-login">
-        <label for="login-email">Correo electrónico</label>
-        <input type="email" id="login-email" placeholder="tu@correo.com" required />
+      <div class="login-card">
+        <form id="form-login">
+          <label for="login-email">Correo electrónico</label>
+          <input
+            type="email"
+            id="login-email"
+            autocomplete="username"
+            placeholder="tu@correo.com"
+            required
+          />
 
-        <label for="login-clave">Clave del equipo</label>
-        <input type="password" id="login-clave" placeholder="Ingresa la clave" required />
+          <label for="login-clave">Clave del equipo</label>
+          <input
+            type="password"
+            id="login-clave"
+            autocomplete="current-password"
+            placeholder="Ingresa la clave"
+            required
+          />
 
-        <button type="submit" class="btn-primario">Entrar a cocina</button>
-        <p id="login-error" class="texto-error"></p>
-      </form>
+          <button type="submit" class="btn-primario">Entrar a cocina</button>
+          <p id="login-error" class="texto-error" role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -38,6 +59,9 @@
         <h2>JIREH Dinner</h2>
         <span id="usuario-cocina" class="topbar-sub"></span>
       </div>
+      <button id="btn-activar-avisos" class="btn-secundario btn-avisos" type="button">
+        Activar avisos
+      </button>
       <button id="btn-salir" class="btn-secundario">Salir</button>
     </header>
 
@@ -85,19 +109,6 @@
       <button id="btn-accion-orden" class="btn-primario" type="button"></button>
     </main>
   </section>
-
-  <!-- ================= MODAL CONFIRMAR ENTREGA ================= -->
-  <div id="modal-confirmar" class="modal-overlay oculto">
-    <div class="modal-box">
-      <h3>Confirmar entrega</h3>
-      <p id="modal-texto">¿Seguro que deseas marcar esta orden como entregada?</p>
-      <p id="modal-error" class="texto-error" role="status" aria-live="polite"></p>
-      <div class="modal-acciones">
-        <button id="btn-confirmar-no" class="btn-secundario">No</button>
-        <button id="btn-confirmar-si" class="btn-primario">Sí, entregar</button>
-      </div>
-    </div>
-  </div>
 
   <!-- Scripts ordenados -->
   <script src="js/supabase.js"></script>

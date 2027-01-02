@@ -66,7 +66,6 @@ formLogin.addEventListener("submit", async (e) => {
 btnSalir.addEventListener("click", () => {
   window.jirehCocinaSesion = null;
   window.detenerActualizacionCocina?.();
-  document.getElementById("modal-confirmar").classList.add("oculto");
   vistaPrincipal.classList.add("oculto");
   vistaLogin.classList.remove("oculto");
 });

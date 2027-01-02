@@ -8,6 +8,7 @@ const vistasNavegacion = new Map([
     ["#equipos", DOM.vistas.equipos],
     ["#platillos", DOM.vistas.productos],
     ["#menus", DOM.vistas.menus],
+    ["#registros", DOM.vistas.registros],
     ["#perfil", DOM.vistas.perfil]
 ]);
 
